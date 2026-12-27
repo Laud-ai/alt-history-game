@@ -19,6 +19,7 @@ interface Props {
   onObserver: () => void;
   onPlaySelected: () => void;
   onAutoPause: (value: boolean) => void;
+  onOpenSetup: () => void;
 }
 
 export function TopBar(props: Props) {
@@ -50,6 +51,7 @@ export function TopBar(props: Props) {
       </label>
       <button onClick={props.onNewSeed}>New Seed</button>
       <button onClick={props.onReset}>Reset</button>
+      <button onClick={props.onOpenSetup}>Modules / Setup</button>
       <div className="sep" />
       <button className={props.playerTag === null ? "active" : ""} onClick={props.onObserver}>Observer</button>
       <button className={props.playerTag ? "active" : ""} onClick={props.onPlaySelected} disabled={!props.selectedTag}>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FocusNode } from "../schema/types";
 import type { SimulationEngine } from "../engine/engine";
 import type { CountryState } from "../engine/state";
@@ -24,16 +24,17 @@ interface Props {
   onExpand?: () => void;
 }
 
-const CELL_W = 124;
-const CELL_H = 104;
-const NODE_W = 112;
-const NODE_H = 80;
+const CELL_W = 196;
+const CELL_H = 118;
+const NODE_W = 180;
+const NODE_H = 96;
 
 export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onExpand }: Props) {
   const focuses = engine.focusesOf(tag);
   const available = new Set(engine.getAvailableFocuses(tag).map((f) => f.id));
   const [selectedId, setSelectedId] = useState<string | null>(focuses[0]?.id ?? null);
   const [zoom, setZoom] = useState(1);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const bounds = useMemo(() => {
     const xs = focuses.map((f) => f.x);
@@ -106,10 +107,16 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
       <div className="tabs">
         <button onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}>-</button>
         <button onClick={() => setZoom((z) => Math.min(1.8, z + 0.1))}>+</button>
+        <button onClick={() => {
+          const box = scrollRef.current;
+          if (!box) return;
+          const next = Math.min(1.8, Math.max(0.35, Math.min((box.clientWidth - 8) / width, (box.clientHeight - 8) / height)));
+          setZoom(next);
+        }}>Fit</button>
         {onExpand && <button onClick={onExpand}>Expand</button>}
         <span className="muted">Solid: prerequisite. Gold dashed: OR group. Red dashed: mutually exclusive.</span>
       </div>
-      <div className="focus-scroll">
+      <div className="focus-scroll" ref={scrollRef}>
         <svg width={width * zoom} height={height * zoom} viewBox={"0 0 " + width + " " + height}>
           {links.map((link, i) => (
             <line
@@ -134,13 +141,13 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
                 <rect width={NODE_W} height={NODE_H} rx={8} fill="#182433" stroke={selectedId === focus.id ? "#f0d59a" : STATUS_COLOR[status]} strokeWidth={selectedId === focus.id ? 2.4 : 1.4} />
                 <rect x={0} y={0} width={6} height={NODE_H} rx={3} fill={STATUS_COLOR[status]} />
                 <text x={14} y={24} fontSize={18}>{focus.icon ?? "◆"}</text>
-                <foreignObject x={36} y={6} width={NODE_W - 42} height={32}>
+                <foreignObject x={36} y={6} width={NODE_W - 44} height={46}>
                   <div className="focus-title">{focus.name}</div>
                 </foreignObject>
-                <text x={14} y={46} fill={STATUS_COLOR[status]} fontSize={11}>{status}</text>
-                <text x={90} y={46} fill="#93a4b8" fontSize={11}>{focus.durationTicks} ticks</text>
-                <rect x={14} y={58} width={NODE_W - 28} height={6} rx={3} fill="#0c1218" />
-                <rect x={14} y={58} width={(NODE_W - 28) * Math.max(0, Math.min(1, progress))} height={6} rx={3} fill="#d7b56d" />
+                <text x={14} y={66} fill={STATUS_COLOR[status]} fontSize={11}>{status}</text>
+                <text x={118} y={66} fill="#93a4b8" fontSize={11}>{focus.durationTicks} ticks</text>
+                <rect x={14} y={78} width={NODE_W - 28} height={6} rx={3} fill="#0c1218" />
+                <rect x={14} y={78} width={(NODE_W - 28) * Math.max(0, Math.min(1, progress))} height={6} rx={3} fill="#d7b56d" />
               </g>
             );
           })}

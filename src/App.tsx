@@ -8,15 +8,24 @@ import { CountryPanel } from "./components/CountryPanel";
 import { ChroniclePanel } from "./components/ChroniclePanel";
 import { EventModal } from "./components/EventModal";
 import { FocusTreeViewer } from "./components/FocusTreeViewer";
+import { ModuleManagerModal } from "./components/ModuleManagerModal";
+import type { CountryModule, ScenarioDefinition } from "./schema/types";
+import { cloneJson } from "./setup/worldSetup";
 import "./styles.css";
 
-function makeEngine(seed: number, playerTag: string | null, autoPause: boolean) {
+function makeEngine(
+  seed: number,
+  playerTag: string | null,
+  autoPause: boolean,
+  modules: CountryModule[],
+  scenario: ScenarioDefinition,
+) {
   return new SimulationEngine({
     seed,
     playerTag,
     autoPause,
-    modules: world2025Modules,
-    scenario: world2025Scenario,
+    modules,
+    scenario,
   });
 }
 
@@ -24,7 +33,11 @@ const SPEED_TICKS: Record<Speed, number> = { "1x": 1, "2x": 2, "5x": 5, max: 20 
 const SPEED_MS: Record<Speed, number> = { "1x": 700, "2x": 450, "5x": 280, max: 80 };
 
 export function App() {
-  const engineRef = useRef<SimulationEngine>(makeEngine(2025, null, true));
+  const modulesRef = useRef<CountryModule[]>(cloneJson(world2025Modules));
+  const scenarioRef = useRef<ScenarioDefinition>(cloneJson(world2025Scenario));
+  const engineRef = useRef<SimulationEngine>(makeEngine(2025, null, true, modulesRef.current, scenarioRef.current));
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [registry, setRegistry] = useState<CountryModule[]>(modulesRef.current);
   const [, setVersion] = useState(0);
   const bump = () => setVersion((v) => v + 1);
   const [playing, setPlaying] = useState(false);
@@ -52,7 +65,7 @@ export function App() {
   }, [playing, speed]);
 
   function resetWith(nextSeed: number, playerTag = engineRef.current.state.playerTag) {
-    engineRef.current = makeEngine(nextSeed, playerTag, autoPause);
+    engineRef.current = makeEngine(nextSeed, playerTag, autoPause, modulesRef.current, scenarioRef.current);
     setSeed(nextSeed);
     setSeedDraft(String(nextSeed));
     setPlaying(false);
@@ -92,6 +105,7 @@ export function App() {
           engine.setPlayerTag(selectedTag);
           bump();
         }}
+        onOpenSetup={() => setSetupOpen(true)}
         onAutoPause={(value) => {
           setAutoPause(value);
           engine.setAutoPause(value);
@@ -132,6 +146,26 @@ export function App() {
           queueCount={eventQueue.length}
           onChoose={(optionId) => {
             engine.chooseEventOption(pendingEvent.eventId, optionId);
+            bump();
+          }}
+        />
+      )}
+      {setupOpen && (
+        <ModuleManagerModal
+          modules={registry}
+          scenario={scenarioRef.current}
+          seed={seed}
+          onClose={() => setSetupOpen(false)}
+          onRegistryChange={(next) => {
+            modulesRef.current = next;
+            setRegistry(next);
+          }}
+          onApply={(nextScenario, nextModules) => {
+            scenarioRef.current = nextScenario;
+            modulesRef.current = nextModules;
+            setRegistry(nextModules);
+            engineRef.current = makeEngine(seed, engineRef.current.state.playerTag, autoPause, nextModules, nextScenario);
+            setPlaying(false);
             bump();
           }}
         />

@@ -1,0 +1,85 @@
+# Sample HOI4 focus tree for parser tests
+focus_tree = {
+	id = sample_usa_focus
+	country = {
+		factor = 0
+		modifier = {
+			add = 10
+			tag = USA
+		}
+	}
+	default = no
+
+	focus = {
+		id = USA_inaugural_settlement
+		icon = GFX_goal_generic_political_pressure
+		x = 4
+		y = 0
+		cost = 5
+		ai_will_do = {
+			factor = 2
+		}
+		completion_reward = {
+			add_political_power = 25
+		}
+	}
+
+	focus = {
+		id = USA_new_reconstruction
+		icon = GFX_goal_generic_improve_relations
+		relative_position_id = USA_inaugural_settlement
+		x = -2
+		y = 1
+		cost = 10
+		prerequisite = { focus = USA_inaugural_settlement }
+		mutually_exclusive = { focus = USA_institutional_continuity }
+		available = {
+			has_government = democratic
+		}
+		ai_will_do = {
+			factor = 3
+			modifier = {
+				factor = 1.5
+				has_war = no
+			}
+		}
+		completion_reward = {
+			add_stability = 0.05
+		}
+	}
+
+	focus = {
+		id = USA_institutional_continuity
+		relative_position_id = USA_inaugural_settlement
+		x = 2
+		y = 1
+		cost = 10
+		prerequisite = { focus = USA_inaugural_settlement }
+		mutually_exclusive = { focus = USA_new_reconstruction }
+	}
+
+	focus = {
+		id = USA_atlantic_pact
+		relative_position_id = USA_new_reconstruction
+		x = 0
+		y = 1
+		cost = 8
+		prerequisite = { focus = USA_new_reconstruction focus = USA_institutional_continuity }
+		prerequisite = { focus = USA_inaugural_settlement }
+		bypass = {
+			has_war = yes
+		}
+		completion_reward = {
+			add_political_power = 10
+		}
+	}
+}
+
+shared_focus = {
+	id = USA_shared_watch
+	relative_position_id = USA_atlantic_pact
+	x = 1
+	y = 1
+	cost = 4
+	prerequisite = { focus = USA_atlantic_pact }
+}

@@ -194,9 +194,47 @@ button:disabled { opacity: 0.45; cursor: default; }
 .map-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .map-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .focus-title {
-  font-size: 11px;
-  line-height: 1.15;
+  font-size: 12px;
+  line-height: 1.2;
   color: #e7eef6;
   font-weight: 700;
-  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
 }
+
+.focus-scroll { overflow: auto; }
+.setup-modal {
+  width: min(920px, calc(100% - 32px));
+  max-height: calc(100% - 40px);
+  overflow: auto;
+  background: #16202c;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px;
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px solid #223044;
+}
+.setup-modal textarea {
+  width: 100%;
+  min-height: 90px;
+  background: #0e141c;
+  color: #e7eef6;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.setup-modal select {
+  background: #0e141c;
+  color: #e7eef6;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px;
+  max-width: 100%;
+}
+.error-list { color: #f0a090; font-size: 13px; }
