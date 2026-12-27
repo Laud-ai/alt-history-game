@@ -20,6 +20,9 @@ export const IDEOLOGY_COLORS: Record<string, string> = {
   neo_venetian: "#3d7ea6",
   new_burgundy: "#6d8aa8",
   trade_confederation: "#c6a15a",
+  mesoamerican_technate: "#b0893e",
+  canzuk: "#4f6f9a",
+  lusophone_pact: "#3f8f6b",
   neutral: "#8b95a3",
 };
 
@@ -41,6 +44,9 @@ export const IDEOLOGY_LABELS: Record<string, string> = {
   neo_venetian: "Neo-Venetian",
   new_burgundy: "New Burgundy",
   trade_confederation: "Trade Confederation",
+  mesoamerican_technate: "Mesoamerican Technate",
+  canzuk: "CANZUK",
+  lusophone_pact: "Lusophone Pact",
   emergency_junta: "Emergency Junta",
 };
 

@@ -1,7 +1,7 @@
 {
   "id": "world-2025",
   "name": "Great Fracture 2025",
-  "description": "Nine modern starter countries at the opening of the Great Fracture.",
+  "description": "Twelve modern starter countries at the opening of the Great Fracture.",
   "startDate": "2025-01-20",
   "tickUnit": "day",
   "globalFlags": [],
@@ -76,6 +76,30 @@
       "initialOwnerTag": "BEL",
       "coreTags": [
         "BEL"
+      ]
+    },
+    {
+      "id": "MEX",
+      "name": "Mexico",
+      "initialOwnerTag": "MEX",
+      "coreTags": [
+        "MEX"
+      ]
+    },
+    {
+      "id": "GBR",
+      "name": "United Kingdom",
+      "initialOwnerTag": "GBR",
+      "coreTags": [
+        "GBR"
+      ]
+    },
+    {
+      "id": "BRA",
+      "name": "Brazil",
+      "initialOwnerTag": "BRA",
+      "coreTags": [
+        "BRA"
       ]
     }
   ],
@@ -175,6 +199,27 @@
         "bel-2025"
       ],
       "name": "Belgium"
+    },
+    {
+      "tag": "MEX",
+      "moduleIds": [
+        "mex-2025"
+      ],
+      "name": "Mexico"
+    },
+    {
+      "tag": "GBR",
+      "moduleIds": [
+        "gbr-2025"
+      ],
+      "name": "United Kingdom"
+    },
+    {
+      "tag": "BRA",
+      "moduleIds": [
+        "bra-2025"
+      ],
+      "name": "Brazil"
     }
   ]
 }

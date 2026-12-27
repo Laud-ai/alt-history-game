@@ -1,0 +1,697 @@
+{
+  "id": "mex-2025",
+  "tag": "MEX",
+  "name": "Mexico",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "MEX"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#2e8b57",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Claudia Sheinbaum",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "mex_opening",
+      "name": "Mexican Crossroads",
+      "description": "Mexico City opens 2025 between institutional continuity, a cartel syndicate, a northern border fracture, and a communal technate.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_continuity",
+      "name": "Institutional Continuity",
+      "description": "Keep the constitutional presidency and the governing institutions.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "mex_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "institutional_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "mex_cartel",
+        "mex_border",
+        "mex_technate"
+      ]
+    },
+    {
+      "id": "mex_federal_pact",
+      "name": "Federal Pact",
+      "description": "Renew the bargain between the center and the states.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "mex_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_continuity_seal",
+      "name": "Institutions Hold",
+      "description": "Seal business as usual.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "mex_federal_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "institutions_hold"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_cartel",
+      "name": "Cartel Syndicate",
+      "description": "A cartel syndicate steps into the open and turns toward the Kleptocratic Axis.",
+      "icon": "🕶️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "mex_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "kleptocracy"
+        },
+        {
+          "setLeader": "Syndicate Council"
+        },
+        {
+          "setFlag": "cartel_syndicate"
+        },
+        {
+          "joinFaction": {
+            "faction": "kleptocratic_axis"
+          }
+        },
+        {
+          "setGlobalFlag": "kleptocratic_axis_formed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "mex_continuity",
+        "mex_border",
+        "mex_technate"
+      ]
+    },
+    {
+      "id": "mex_mafia_link",
+      "name": "Link with Mafia Italy",
+      "description": "Bind the Mexican syndicate to the Italian kleptocratic network.",
+      "icon": "🤝",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "mex_cartel"
+        ]
+      ],
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "ITA",
+            "value": 25
+          }
+        },
+        {
+          "joinFaction": {
+            "faction": "kleptocratic_axis"
+          }
+        },
+        {
+          "logChronicle": "Mexico links its cartel syndicate to the Kleptocratic Axis."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_klepto_axis",
+      "name": "Strengthen the Kleptocratic Axis",
+      "description": "Strengthen the Kleptocratic Axis alongside Italy.",
+      "icon": "💰",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "mex_mafia_link"
+        ]
+      ],
+      "effects": [
+        {
+          "setGlobalFlag": "kleptocratic_axis_formed"
+        },
+        {
+          "joinFaction": {
+            "faction": "kleptocratic_axis"
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": -20
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_syndicate_seal",
+      "name": "Seal the Syndicate",
+      "description": "Lock the kleptocratic settlement.",
+      "icon": "🔴",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "mex_klepto_axis"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "syndicate_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_border",
+      "name": "Northern Border Fracture",
+      "description": "The northern border crisis breaks the federal bargain.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "mex_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "northern_border_fracture"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "mex_continuity",
+        "mex_cartel",
+        "mex_technate"
+      ]
+    },
+    {
+      "id": "mex_military_zone",
+      "name": "Border Military Zone",
+      "description": "Security commands take the northern states.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "mex_border"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Northern Security Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_frozen_border",
+      "name": "Frozen Border",
+      "description": "The fracture hardens into a managed emergency.",
+      "icon": "❄️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "mex_military_zone"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "frozen_border"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_technate",
+      "name": "Mesoamerican Communal Technate",
+      "description": "A wildcard communal technate claims a neo-imperial directorate.",
+      "icon": "🌽",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "mex_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "mesoamerican_technate"
+        },
+        {
+          "setLeader": "Communal Directorate"
+        },
+        {
+          "setFlag": "communal_technate"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "mex_continuity",
+        "mex_cartel",
+        "mex_border"
+      ]
+    },
+    {
+      "id": "mex_communal_charter",
+      "name": "Communal Charter",
+      "description": "Write the charter of the communal technate.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "mex_technate"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_directorate",
+      "name": "Neo-Imperial Directorate",
+      "description": "Proclaim the neo-imperial directorate.",
+      "icon": "🦅",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "mex_communal_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "neo_imperial_directorate"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "mex_technate_seal",
+      "name": "Seal the Technate",
+      "description": "Lock the wildcard settlement.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "mex_directorate"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "technate_sealed"
+        },
+        {
+          "logChronicle": "Mexico proclaims the Mesoamerican Communal Technate."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "mex_institutional_rally",
+      "category": "Politics",
+      "name": "Institutional Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "mex_border_watch",
+      "category": "Security",
+      "name": "Border Watch",
+      "description": "A temporary watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mex_rome_channel",
+      "category": "Diplomacy",
+      "name": "Rome Channel",
+      "description": "Open a channel with Italy.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "ITA",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "mex_washington_note",
+      "category": "Diplomacy",
+      "name": "Washington Note",
+      "description": "Send a note to the United States.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "mex_klepto_echo",
+      "title": "Kleptocratic Axis Signal",
+      "description": "The Kleptocratic Axis has been proclaimed. Mexico must answer.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "join",
+          "label": "Join the axis",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "kleptocratic_axis"
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "ITA",
+                "value": 15
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "kleptocratic_axis_formed"
+      }
+    },
+    {
+      "id": "mex_usa_fracture",
+      "title": "Washington Fractures",
+      "description": "A fractured United States changes the northern border.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "secure",
+          "label": "Secure the border",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "bargain",
+          "label": "Bargain with the successor authorities",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "USA",
+                "value": 8
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "mex_state_dispute",
+      "title": "State Dispute",
+      "description": "A dispute between the center and a northern state fills the agenda.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "mediate",
+          "label": "Mediate",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "press",
+          "label": "Press the dispute",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 70
+    },
+    {
+      "id": "mex_technate_talk",
+      "title": "Technate Pamphlet",
+      "description": "Pamphlets revive a communal technate.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "read",
+          "label": "Read it",
+          "effects": [
+            {
+              "setFlag": "technate_talk"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 96
+    }
+  ]
+}

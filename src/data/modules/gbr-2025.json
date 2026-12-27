@@ -1,0 +1,690 @@
+{
+  "id": "gbr-2025",
+  "tag": "GBR",
+  "name": "United Kingdom",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "GBR"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#3d5a80",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Keir Starmer",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "gbr_opening",
+      "name": "British Crossroads",
+      "description": "London opens 2025 between Westminster continuity, an Atlantic or revivalist pivot, a four-nations fracture, and a CANZUK federation.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_westminster",
+      "name": "Westminster Continuity",
+      "description": "Keep the Westminster settlement and the governing majority.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "gbr_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "westminster_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "gbr_atlantic_partner",
+        "gbr_four_nations",
+        "gbr_canzuk"
+      ]
+    },
+    {
+      "id": "gbr_union_bargain",
+      "name": "Union Bargain",
+      "description": "Renew the bargain among the four nations.",
+      "icon": "🤝",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "gbr_westminster"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_westminster_seal",
+      "name": "Westminster Holds",
+      "description": "Seal business as usual.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "gbr_union_bargain"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "westminster_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_atlantic_partner",
+      "name": "Atlantic Green Partner",
+      "description": "London partners with the Atlantic Green Bloc when that bloc is the stronger offer.",
+      "icon": "🌿",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "gbr_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "atlantic_green"
+        },
+        {
+          "setFlag": "atlantic_partner"
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "gbr_westminster",
+        "gbr_four_nations",
+        "gbr_canzuk"
+      ]
+    },
+    {
+      "id": "gbr_sovereign_pivot",
+      "name": "Revivalist Sovereign Pivot",
+      "description": "A sovereign pivot answers the Revivalist Axis and a fractured United States.",
+      "icon": "🛡️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "gbr_atlantic_partner"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "national_populism"
+        },
+        {
+          "setFlag": "sovereign_pivot"
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_channel_choice",
+      "name": "Channel Choice",
+      "description": "Choose how Britain stands between the green bloc and the revivalist challenge.",
+      "icon": "🌊",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "gbr_sovereign_pivot"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        },
+        {
+          "logChronicle": "London settles its Atlantic or sovereign pivot."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_pivot_seal",
+      "name": "Seal the Pivot",
+      "description": "Lock the foreign alignment.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "gbr_channel_choice"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "pivot_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_four_nations",
+      "name": "Four-Nations Constitutional Fracture",
+      "description": "The constitutional bargain among the four nations breaks.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "gbr_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "four_nations_fracture"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "gbr_westminster",
+        "gbr_atlantic_partner",
+        "gbr_canzuk"
+      ]
+    },
+    {
+      "id": "gbr_emergency_union",
+      "name": "Emergency Union Council",
+      "description": "An emergency council replaces ordinary cabinet government.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "gbr_four_nations"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Emergency Union Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_nations_bargain",
+      "name": "Nations Bargain",
+      "description": "A hard bargain freezes the fracture.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "gbr_emergency_union"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "nations_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_canzuk",
+      "name": "CANZUK Maritime Federation",
+      "description": "A wildcard maritime federation of Canada, Australia, New Zealand, and the United Kingdom.",
+      "icon": "🚢",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "gbr_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "canzuk"
+        },
+        {
+          "setLeader": "CANZUK Council"
+        },
+        {
+          "setFlag": "canzuk_project"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "gbr_westminster",
+        "gbr_atlantic_partner",
+        "gbr_four_nations"
+      ]
+    },
+    {
+      "id": "gbr_maritime_charter",
+      "name": "Maritime Charter",
+      "description": "Write the charter of the maritime federation.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "gbr_canzuk"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_ocean_pact",
+      "name": "Ocean Pact",
+      "description": "Bind the federation through sea lanes.",
+      "icon": "⚓",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "gbr_maritime_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "ocean_pact"
+        },
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "gbr_canzuk_seal",
+      "name": "Seal CANZUK",
+      "description": "Lock the wildcard federation.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "gbr_ocean_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "canzuk_sealed"
+        },
+        {
+          "logChronicle": "London proclaims the CANZUK Maritime Federation."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "gbr_westminster_rally",
+      "category": "Politics",
+      "name": "Westminster Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "gbr_channel_watch",
+      "category": "Security",
+      "name": "Channel Watch",
+      "description": "A temporary watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "gbr_berlin_channel",
+      "category": "Diplomacy",
+      "name": "Berlin Channel",
+      "description": "Open a channel with Germany.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "gbr_washington_channel",
+      "category": "Diplomacy",
+      "name": "Washington Channel",
+      "description": "Open a channel with the United States.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "gbr_green_partner",
+      "title": "Atlantic Green Invitation",
+      "description": "The Atlantic Green Bloc invites London to partner.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "join",
+          "label": "Partner with the bloc",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "atlantic_green"
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "DEU",
+                "value": 12
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "gbr_revivalist_pressure",
+      "title": "Revivalist Pressure",
+      "description": "The Revivalist Axis challenges the British settlement.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "resist",
+          "label": "Resist",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": -12
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "pivot",
+          "label": "Pivot toward sovereignty",
+          "effects": [
+            {
+              "setFlag": "sovereign_pressure"
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "gbr_usa_fracture",
+      "title": "The American Fracture",
+      "description": "A fractured United States forces a British choice.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "atlantic",
+          "label": "Hold the Atlantic line",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "USA",
+                "value": 6
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "sovereign",
+          "label": "Turn sovereign",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "gbr_union_week",
+      "title": "Union Week",
+      "description": "A dispute among the four nations fills Parliament.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "compromise",
+          "label": "Compromise",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "harden",
+          "label": "Harden positions",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 68
+    }
+  ]
+}

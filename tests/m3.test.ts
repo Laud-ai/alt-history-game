@@ -14,11 +14,11 @@ describe("m3 starter modules", () => {
     }
     const scenario = validateScenario(world2025Scenario, { knownModuleIds: world2025Modules.map((m) => m.id) });
     expect(scenario.errors).toEqual([]);
-    expect(world2025Scenario.countrySlots.map((s) => s.tag).sort()).toEqual(["BEL", "CHN", "DEU", "FRA", "ITA", "POL", "PRT", "RUS", "USA"]);
+    expect(world2025Scenario.countrySlots.map((s) => s.tag).sort()).toEqual(["BEL", "BRA", "CHN", "DEU", "FRA", "GBR", "ITA", "MEX", "POL", "PRT", "RUS", "USA"]);
   });
 
   it("gives each starter 14 to 16 focuses, 4 to 5 decisions, and 4 to 5 events, with unique coordinates", () => {
-    expect(starters).toHaveLength(9);
+    expect(starters).toHaveLength(12);
     for (const mod of starters) {
       expect(mod.focuses.length).toBeGreaterThanOrEqual(14);
       expect(mod.focuses.length).toBeLessThanOrEqual(16);

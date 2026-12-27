@@ -13,9 +13,9 @@ describe("m5 nine countries and clausewitz import", () => {
   it("validates 9 country modules, 2 bonus modules, and world-2025", () => {
     const starters = world2025Modules.filter((mod) => mod.id.endsWith("-2025"));
     const bonuses = world2025Modules.filter((mod) => mod.stackable);
-    expect(starters).toHaveLength(9);
+    expect(starters).toHaveLength(12);
     expect(bonuses).toHaveLength(2);
-    expect(world2025Scenario.countrySlots.map((slot) => slot.tag).sort()).toEqual(["BEL", "CHN", "DEU", "FRA", "ITA", "POL", "PRT", "RUS", "USA"]);
+    expect(world2025Scenario.countrySlots.map((slot) => slot.tag).sort()).toEqual(["BEL", "BRA", "CHN", "DEU", "FRA", "GBR", "ITA", "MEX", "POL", "PRT", "RUS", "USA"]);
     const known = world2025Modules.map((mod) => mod.id);
     for (const mod of world2025Modules) {
       expect(validateCountryModule(mod, { knownModuleIds: known }).errors, mod.id).toEqual([]);
@@ -68,7 +68,7 @@ describe("m5 nine countries and clausewitz import", () => {
       engine.step(240);
       const state = engine.snapshot();
       expect(state.tick).toBe(240);
-      expect(Object.keys(state.countries).sort()).toEqual(["BEL", "CHN", "DEU", "FRA", "ITA", "POL", "PRT", "RUS", "USA"]);
+      expect(Object.keys(state.countries).sort()).toEqual(["BEL", "BRA", "CHN", "DEU", "FRA", "GBR", "ITA", "MEX", "POL", "PRT", "RUS", "USA"]);
       const ideologies = Object.values(state.countries)
         .map((country) => country.tag + ":" + country.ideology + ":" + (country.factionId ?? "-") + ":" + country.completedFocuses.join("+"))
         .sort()

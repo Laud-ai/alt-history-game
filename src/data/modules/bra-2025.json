@@ -1,0 +1,676 @@
+{
+  "id": "bra-2025",
+  "tag": "BRA",
+  "name": "Brazil",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "BRA"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#2f9e44",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Luiz Inacio Lula da Silva",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "bra_opening",
+      "name": "Brazilian Crossroads",
+      "description": "Brasilia opens 2025 between federal democratic continuity, a Lusophone Amazonian pact, a regional deadlock, and a Third Empire.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_federal",
+      "name": "Federal Democratic Continuity",
+      "description": "Keep the federal democratic republic.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "bra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "federal_democratic_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bra_lusophone",
+        "bra_deadlock",
+        "bra_empire"
+      ]
+    },
+    {
+      "id": "bra_congress_pact",
+      "name": "Congress Pact",
+      "description": "Pass a stabilizing pact through Congress.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "bra_federal"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_federal_seal",
+      "name": "Republic Holds",
+      "description": "Seal business as usual.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "bra_congress_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "republic_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_lusophone",
+      "name": "Lusophone Amazonian Pact",
+      "description": "Brazil and Portugal build a Lusophone pact across the Atlantic and the Amazon.",
+      "icon": "🌳",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "bra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "lusophone_pact"
+        },
+        {
+          "setFlag": "lusophone_pact"
+        },
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 25
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bra_federal",
+        "bra_deadlock",
+        "bra_empire"
+      ]
+    },
+    {
+      "id": "bra_lisbon_bridge",
+      "name": "Lisbon Bridge",
+      "description": "Tie the pact to Lisbon and the Atlantic Green conversation.",
+      "icon": "🌉",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "bra_lusophone"
+        ]
+      ],
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 15
+          }
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_amazon_choice",
+      "name": "Amazon Alignment",
+      "description": "Decide whether the pact rivals or aligns with the Red International.",
+      "icon": "🌎",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "bra_lisbon_bridge"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "amazon_alignment"
+        },
+        {
+          "logChronicle": "Brasilia settles the Lusophone Amazonian Pact."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_lusophone_seal",
+      "name": "Seal the Lusophone Pact",
+      "description": "Lock the pact.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "bra_amazon_choice"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "lusophone_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_deadlock",
+      "name": "Regional Deadlock Crisis",
+      "description": "Regional deadlock breaks the federal bargain.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "bra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "regional_deadlock"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bra_federal",
+        "bra_lusophone",
+        "bra_empire"
+      ]
+    },
+    {
+      "id": "bra_intervention",
+      "name": "Federal Intervention",
+      "description": "Federal intervention replaces ordinary regional government.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "bra_deadlock"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Federal Intervention Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_regional_bargain",
+      "name": "Regional Bargain",
+      "description": "A hard bargain freezes the deadlock.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "bra_intervention"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "regional_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_empire",
+      "name": "Third Empire of Brazil",
+      "description": "A wildcard restoration of an imperial directorate.",
+      "icon": "👑",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "bra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "monarchism"
+        },
+        {
+          "setLeader": "Imperial Council"
+        },
+        {
+          "setFlag": "third_empire"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bra_federal",
+        "bra_lusophone",
+        "bra_deadlock"
+      ]
+    },
+    {
+      "id": "bra_imperial_charter",
+      "name": "Imperial Charter",
+      "description": "Write the charter of the Third Empire.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "bra_empire"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_crown_settlement",
+      "name": "Crown Settlement",
+      "description": "Settle the imperial institutions.",
+      "icon": "🏰",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "bra_imperial_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "crown_settlement"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bra_empire_seal",
+      "name": "Seal the Third Empire",
+      "description": "Lock the wildcard imperial settlement.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "bra_crown_settlement"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "empire_sealed"
+        },
+        {
+          "logChronicle": "Brasilia proclaims the Third Empire of Brazil."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "bra_federal_rally",
+      "category": "Politics",
+      "name": "Federal Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "bra_regional_watch",
+      "category": "Security",
+      "name": "Regional Watch",
+      "description": "A temporary watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "bra_lisbon_channel",
+      "category": "Diplomacy",
+      "name": "Lisbon Channel",
+      "description": "Open a Lusophone channel with Portugal.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "bra_beijing_note",
+      "category": "Diplomacy",
+      "name": "Beijing Note",
+      "description": "Send a note to China.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "CHN",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "bra_lisbon_pact",
+      "title": "Lisbon Lusophone Signal",
+      "description": "Portugal signals interest in a Lusophone pact.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "accept",
+          "label": "Accept the pact",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "PRT",
+                "value": 15
+              }
+            },
+            {
+              "setFlag": "lisbon_signal"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "wait",
+          "label": "Wait",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "bra_red_international",
+      "title": "Red International Question",
+      "description": "The Red International forces a choice between rivalry and alignment.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "rival",
+          "label": "Treat it as a rival",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "CHN",
+                "value": -15
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "align",
+          "label": "Open an alignment",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "CHN",
+                "value": 12
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "red_international_formed"
+      }
+    },
+    {
+      "id": "bra_regional_week",
+      "title": "Regional Week",
+      "description": "A regional dispute fills the federal agenda.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "mediate",
+          "label": "Mediate",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "press",
+          "label": "Press the dispute",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 72
+    },
+    {
+      "id": "bra_empire_pamphlet",
+      "title": "Imperial Pamphlet",
+      "description": "Pamphlets revive the imperial idea.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "read",
+          "label": "Read it",
+          "effects": [
+            {
+              "setFlag": "empire_pamphlet"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 98
+    }
+  ]
+}
