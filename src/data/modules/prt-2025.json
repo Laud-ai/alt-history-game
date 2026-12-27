@@ -1,0 +1,706 @@
+{
+  "id": "prt-2025",
+  "tag": "PRT",
+  "name": "Portugal",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "PRT"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#2f7d6d",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Luis Montenegro",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 60,
+    "political_power": 36,
+    "tension": 14
+  },
+  "focuses": [
+    {
+      "id": "prt_opening",
+      "name": "Atlantic Crossroads",
+      "description": "Lisbon opens 2025: continuity, a Lusophone green pivot, constitutional crisis, or a Sebastianist revival.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_continuity",
+      "name": "Democratic Continuity",
+      "description": "Business as usual: keep the constitutional republic and Atlantic habits.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "prt_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "democratic_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "prt_lusophone",
+        "prt_crisis",
+        "prt_fifth"
+      ]
+    },
+    {
+      "id": "prt_atlantic_habit",
+      "name": "Atlantic Habit",
+      "description": "Steady the establishment through Atlantic diplomacy and cautious budgets.",
+      "icon": "🌊",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "prt_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_republic_holds",
+      "name": "Republic Holds",
+      "description": "Close continuity with the republic intact.",
+      "icon": "⚖️",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "prt_atlantic_habit"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "republic_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_lusophone",
+      "name": "Lusophone Green Pivot",
+      "description": "Atlantic Green influence: Portugal leans into a Lusophone eco-diplomatic pivot.",
+      "icon": "🟦",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "prt_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "atlantic_green"
+        },
+        {
+          "setFlag": "lusophone_pivot"
+        }
+      ],
+      "aiWeight": {
+        "base": 1.6,
+        "modifiers": [
+          {
+            "when": {
+              "hasGlobalFlag": "atlantic_green_formed"
+            },
+            "factor": 1.8
+          }
+        ]
+      },
+      "mutuallyExclusive": [
+        "prt_continuity",
+        "prt_crisis",
+        "prt_fifth"
+      ]
+    },
+    {
+      "id": "prt_green_pact",
+      "name": "Atlantic Green Pact",
+      "description": "Join the Atlantic Green Bloc if Berlin and Washington are building it.",
+      "icon": "🌿",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "prt_lusophone"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 40
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_lusophone_circle",
+      "name": "Lusophone Circle",
+      "description": "Extend eco-diplomacy across the Lusophone world.",
+      "icon": "🌍",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "prt_green_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "lusophone_circle"
+        },
+        {
+          "logChronicle": "Lisbon opens the Lusophone Green circle."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_atlantic_charter",
+      "name": "Atlantic Charter",
+      "description": "Seal the Lusophone pivot as an Atlantic charter.",
+      "icon": "🤝",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "prt_lusophone_circle"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "atlantic_charter"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_crisis",
+      "name": "Constitutional Crisis",
+      "description": "Crisis path: parliamentary deadlock and a republic that cannot form a stable government.",
+      "icon": "💥",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "prt_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "portuguese_crisis"
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "mutuallyExclusive": [
+        "prt_continuity",
+        "prt_lusophone",
+        "prt_fifth"
+      ]
+    },
+    {
+      "id": "prt_caretaker",
+      "name": "Caretaker Government",
+      "description": "A caretaker government rules while parties refuse a bargain.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "prt_crisis"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Caretaker Government"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_emergency_statute",
+      "name": "Emergency Statute",
+      "description": "Pass an emergency statute that holds the state together thinly.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "prt_caretaker"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "emergency_statute"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_fifth",
+      "name": "Fifth Empire Revival",
+      "description": "Wildcard: a Sebastianist revival proclaims the Fifth Empire.",
+      "icon": "👑",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "prt_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "fifth_empire"
+        },
+        {
+          "setLeader": "Sebastianist Council"
+        },
+        {
+          "setFlag": "fifth_empire"
+        },
+        {
+          "stackModule": "prt-fifth-empire-bonus"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.7
+      },
+      "mutuallyExclusive": [
+        "prt_continuity",
+        "prt_lusophone",
+        "prt_crisis"
+      ]
+    },
+    {
+      "id": "prt_sebastian",
+      "name": "Sebastianist Council",
+      "description": "The council gathers the myth of return into a political program.",
+      "icon": "⚜️",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "prt_fifth"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_maritime_claim",
+      "name": "Maritime Claim",
+      "description": "Project the revival as a maritime claim across the Atlantic.",
+      "icon": "⛵",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "prt_sebastian"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "maritime_claim"
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_empire_seal",
+      "name": "Seal the Fifth Empire",
+      "description": "Make the Sebastianist settlement permanent.",
+      "icon": "👑",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "prt_maritime_claim"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "fifth_empire_sealed"
+        },
+        {
+          "logChronicle": "Lisbon seals the Fifth Empire revival."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "prt_stability_pact",
+      "category": "Politics",
+      "name": "Stability Pact",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 5
+    },
+    {
+      "id": "prt_atlantic_mission",
+      "category": "Diplomacy",
+      "name": "Atlantic Mission",
+      "description": "A timed diplomatic mission that improves standing with Germany when it ends.",
+      "cooldownTicks": 20,
+      "effects": [
+        {
+          "setFlag": "atlantic_mission"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.6
+      },
+      "durationTicks": 6,
+      "removeEffects": [
+        {
+          "clearFlag": "atlantic_mission"
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "prt_react_paris",
+      "category": "Diplomacy",
+      "name": "React to Paris",
+      "description": "If France forms the Revivalist Axis, Lisbon leans toward Berlin.",
+      "cooldownTicks": 24,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -20
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 15
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1.2
+      },
+      "available": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "prt_green_invite",
+      "category": "Diplomacy",
+      "name": "Accept the Green Invite",
+      "description": "If Atlantic Green exists, join it.",
+      "cooldownTicks": 30,
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1.1
+      },
+      "available": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "prt_berlin_influence",
+      "title": "Berlin Looks to Lisbon",
+      "description": "If Atlantic Green is forming, Lisbon is invited to the green circle.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "join",
+          "label": "Join the green circle",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "atlantic_green"
+              }
+            },
+            {
+              "setFlag": "lusophone_pivot"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "reserve",
+          "label": "Keep a reserve",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "prt_paris_identity",
+      "title": "Paris Chooses Identity",
+      "description": "If France turns revivalist, Lisbon decides how to answer.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "berlin",
+          "label": "Lean toward Berlin",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "DEU",
+                "value": 20
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": -15
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "neutral",
+          "label": "Stay neutral",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "prt_sebastian_dream",
+      "title": "The Sebastianist Dream",
+      "description": "Old prophecies return to political conversation.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "listen",
+          "label": "Listen",
+          "effects": [
+            {
+              "setFlag": "sebastian_interest"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss the dream",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 85
+    },
+    {
+      "id": "prt_budget_week",
+      "title": "A Budget Week",
+      "description": "Parliament argues over the budget and the Atlantic course.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "pass",
+          "label": "Pass the budget",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "delay",
+          "label": "Delay the vote",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 70
+    }
+  ]
+}

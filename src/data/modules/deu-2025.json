@@ -1,0 +1,716 @@
+{
+  "id": "deu-2025",
+  "tag": "DEU",
+  "name": "Germany",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "DEU"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#4d6f8f",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Friedrich Merz",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 58,
+    "political_power": 42,
+    "tension": 18
+  },
+  "focuses": [
+    {
+      "id": "deu_opening",
+      "name": "Federal Choice",
+      "description": "Berlin opens 2025: continuity, eco-federalism, deadlock, or a Hanseatic technocratic turn.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_continuity",
+      "name": "Centrist Continuity",
+      "description": "Business as usual: coalition management and a cautious federal center.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "deu_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "centrist_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "deu_eco",
+        "deu_deadlock",
+        "deu_hanseatic"
+      ]
+    },
+    {
+      "id": "deu_coalition_craft",
+      "name": "Coalition Craft",
+      "description": "Keep the establishment together through budgets and compromise.",
+      "icon": "🤝",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "deu_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_federal_balance",
+      "name": "Federal Balance",
+      "description": "Close continuity as a balanced federal republic.",
+      "icon": "⚖️",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "deu_coalition_craft"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "federal_balance"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_eco",
+      "name": "Eco-Federalism",
+      "description": "Habeck path: climate policy becomes the federal project of the Atlantic Green Bloc.",
+      "icon": "🟢",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "deu_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "atlantic_green"
+        },
+        {
+          "setLeader": "Robert Habeck"
+        },
+        {
+          "setFlag": "eco_federalism"
+        },
+        {
+          "setGlobalFlag": "atlantic_green_formed"
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2.2
+      },
+      "mutuallyExclusive": [
+        "deu_continuity",
+        "deu_deadlock",
+        "deu_hanseatic"
+      ]
+    },
+    {
+      "id": "deu_carbon_tithe",
+      "name": "Carbon Tithe",
+      "description": "Enforce the carbon tithe and pull Atlantic partners closer.",
+      "icon": "🏭",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "deu_eco"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "carbon_tithe"
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_invite_atlantic",
+      "name": "Invite the Atlantic",
+      "description": "Invite Washington and Lisbon into the Atlantic Green Bloc.",
+      "icon": "🌍",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "deu_carbon_tithe"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "atlantic_green",
+            "tag": "USA"
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 30
+          }
+        },
+        {
+          "setGlobalFlag": "atlantic_green_formed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_gaian",
+      "name": "Gaian Confederation",
+      "description": "Proclaim the Gaian Confederation once the climate project is secure.",
+      "icon": "🌿",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "deu_invite_atlantic"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "gaian_confederation"
+        },
+        {
+          "logChronicle": "Berlin proclaims the Gaian Confederation."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_deadlock",
+      "name": "Federal Deadlock",
+      "description": "Crisis path: coalition collapse, budget deadlock, and a state that cannot decide.",
+      "icon": "🧱",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "deu_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "federal_deadlock"
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.9
+      },
+      "mutuallyExclusive": [
+        "deu_continuity",
+        "deu_eco",
+        "deu_hanseatic"
+      ]
+    },
+    {
+      "id": "deu_caretaker",
+      "name": "Caretaker Cabinet",
+      "description": "A caretaker cabinet rules by emergency while the parties refuse a bargain.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "deu_deadlock"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Caretaker Cabinet"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_land_bargain",
+      "name": "Land Bargain",
+      "description": "The states force a thinner federal bargain.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "deu_caretaker"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "land_bargain"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_hanseatic",
+      "name": "Hanseatic Green-Tech",
+      "description": "Wildcard: northern cities and technical ministries form a Hanseatic green-tech confederation.",
+      "icon": "⚓",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "deu_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "technocracy"
+        },
+        {
+          "setLeader": "Hanseatic Directorate"
+        },
+        {
+          "setFlag": "hanseatic_turn"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "mutuallyExclusive": [
+        "deu_continuity",
+        "deu_eco",
+        "deu_deadlock"
+      ]
+    },
+    {
+      "id": "deu_port_league",
+      "name": "Port League",
+      "description": "Bind Hamburg, Bremen, and the technical ministries into a port league.",
+      "icon": "🚢",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "deu_hanseatic"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        },
+        {
+          "joinFaction": {
+            "faction": "new_burgundy"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_data_hansa",
+      "name": "Data Hansa",
+      "description": "Turn the league toward data-vault sovereignty and armed neutrality.",
+      "icon": "💾",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "deu_port_league"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "data_hansa"
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "deu_hansa_seal",
+      "name": "Seal the Hansa",
+      "description": "Make the Hanseatic settlement permanent.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "deu_data_hansa"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "hansa_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "deu_green_subsidy",
+      "category": "Economy",
+      "name": "Green Subsidy",
+      "description": "Spend political power to support the transition.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "deu_budget_truce",
+      "category": "Politics",
+      "name": "Budget Truce",
+      "description": "A timed truce that lowers tension while it holds.",
+      "cooldownTicks": 20,
+      "effects": [
+        {
+          "setFlag": "budget_truce"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.7
+      },
+      "durationTicks": 5,
+      "removeEffects": [
+        {
+          "clearFlag": "budget_truce"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "deu_answer_revival",
+      "category": "Diplomacy",
+      "name": "Answer the Revivalists",
+      "description": "If France has formed the Revivalist Axis, harden the green line.",
+      "cooldownTicks": 26,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 4
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -30
+          }
+        },
+        {
+          "setFlag": "chlorophyll_watch"
+        }
+      ],
+      "aiWeight": {
+        "base": 1.3
+      },
+      "available": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "deu_lisbon_note",
+      "category": "Diplomacy",
+      "name": "Note to Lisbon",
+      "description": "Encourage Portugal toward the Atlantic Green circle.",
+      "cooldownTicks": 22,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 25
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "deu_habeck_mandate",
+      "title": "The Climate Mandate",
+      "description": "The eco-federal cabinet asks whether the carbon tithe should be immediate.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "tithe",
+          "label": "Impose the tithe",
+          "effects": [
+            {
+              "setFlag": "carbon_tithe"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "phase",
+          "label": "Phase it in",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "deu_eco"
+      }
+    },
+    {
+      "id": "deu_paris_turn",
+      "title": "Paris Chooses Identity",
+      "description": "If France takes the revivalist path, Berlin has to decide how hard to answer.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "answer",
+          "label": "Answer firmly",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": -35
+              }
+            },
+            {
+              "setGlobalFlag": "european_crisis"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "contain",
+          "label": "Contain and wait",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "deu_lisbon_green",
+      "title": "Lisbon Watches Berlin",
+      "description": "Portuguese diplomats ask whether the Atlantic Green project includes the Iberian coast.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "include",
+          "label": "Include Lisbon",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "PRT",
+                "value": 30
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "defer",
+          "label": "Defer the question",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "deu_coalition_weather",
+      "title": "A Difficult Budget Week",
+      "description": "The coalition argues over spending, climate, and the pace of reform.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "compromise",
+          "label": "Compromise",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "force",
+          "label": "Force the vote",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 75
+    }
+  ]
+}

@@ -175,3 +175,28 @@ button:disabled { opacity: 0.45; cursor: default; }
   display: flex;
   flex-direction: column;
 }
+
+.map-legend {
+  position: absolute;
+  z-index: 2;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  max-width: calc(100% - 16px);
+  background: rgba(12, 18, 26, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.map-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.focus-title {
+  font-size: 11px;
+  line-height: 1.15;
+  color: #e7eef6;
+  font-weight: 700;
+  overflow: hidden;
+}

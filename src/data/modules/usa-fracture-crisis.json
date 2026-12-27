@@ -1,0 +1,170 @@
+{
+  "id": "usa-fracture-crisis",
+  "tag": "USA",
+  "name": "United States Fracture Crisis",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "USA"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#8a5a44",
+  "startingIdeology": "emergency_junta",
+  "startingLeader": "Emergency Directorate",
+  "startingFlags": [
+    "crisis_module"
+  ],
+  "startingVars": {
+    "stability": 40
+  },
+  "focuses": [
+    {
+      "id": "usa_crisis_governors",
+      "name": "Governors in Council",
+      "description": "Bonus crisis tree: governors coordinate emergency rule after the constitutional break.",
+      "icon": "🏚️",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 1,
+      "prereqs": [],
+      "effects": [
+        {
+          "setFlag": "governors_council"
+        },
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_crisis_relief",
+      "name": "Relief Columns",
+      "description": "Move relief and federal remnants toward cities that still recognize Washington.",
+      "icon": "🚑",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 2,
+      "prereqs": [
+        [
+          "usa_crisis_governors"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_crisis_settlement",
+      "name": "Thin Federation",
+      "description": "Accept a thin federation rather than a restored union.",
+      "icon": "🪢",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 3,
+      "prereqs": [
+        [
+          "usa_crisis_relief"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "thin_federation"
+        },
+        {
+          "logChronicle": "A thin federation is proclaimed from the crisis council."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "usa_crisis_ration",
+      "category": "Crisis",
+      "name": "Ration Authority",
+      "description": "A short ration mission that lowers tension while it lasts.",
+      "cooldownTicks": 18,
+      "effects": [
+        {
+          "setFlag": "ration_authority"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "durationTicks": 5,
+      "removeEffects": [
+        {
+          "clearFlag": "ration_authority"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -3
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "usa_crisis_council",
+      "title": "Council of Governors",
+      "description": "The emergency council asks whether relief or coercion comes first.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "relief",
+          "label": "Relief first",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "coerce",
+          "label": "Coercion first",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "usa_crisis_governors"
+      }
+    }
+  ],
+  "stackable": true
+}

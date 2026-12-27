@@ -134,7 +134,9 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
                 <rect width={NODE_W} height={NODE_H} rx={8} fill="#182433" stroke={selectedId === focus.id ? "#f0d59a" : STATUS_COLOR[status]} strokeWidth={selectedId === focus.id ? 2.4 : 1.4} />
                 <rect x={0} y={0} width={6} height={NODE_H} rx={3} fill={STATUS_COLOR[status]} />
                 <text x={14} y={24} fontSize={18}>{focus.icon ?? "◆"}</text>
-                <text x={38} y={22} fill="#e7eef6" fontSize={12} fontWeight={700}>{focus.name.length > 13 ? focus.name.slice(0, 12) + "…" : focus.name}</text>
+                <foreignObject x={36} y={6} width={NODE_W - 42} height={32}>
+                  <div className="focus-title">{focus.name}</div>
+                </foreignObject>
                 <text x={14} y={46} fill={STATUS_COLOR[status]} fontSize={11}>{status}</text>
                 <text x={90} y={46} fill="#93a4b8" fontSize={11}>{focus.durationTicks} ticks</text>
                 <rect x={14} y={58} width={NODE_W - 28} height={6} rx={3} fill="#0c1218" />

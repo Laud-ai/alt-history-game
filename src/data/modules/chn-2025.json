@@ -1,0 +1,718 @@
+{
+  "id": "chn-2025",
+  "tag": "CHN",
+  "name": "China",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "CHN"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#b5453a",
+  "startingIdeology": "party_state",
+  "startingLeader": "Xi Jinping",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 58,
+    "political_power": 42,
+    "tension": 18
+  },
+  "focuses": [
+    {
+      "id": "chn_opening",
+      "name": "Mandate of 2025",
+      "description": "Beijing opens the 2025 mandate: continuity, neo-Maoist revival, provincial crisis, or a cybernetic turn.",
+      "icon": "🏮",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_continuity",
+      "name": "Party Continuity",
+      "description": "Business as usual: keep the party state, growth targets, and managed nationalism.",
+      "icon": "🏢",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "chn_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "party_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "chn_revival",
+        "chn_clique",
+        "chn_cyber"
+      ]
+    },
+    {
+      "id": "chn_growth_pact",
+      "name": "Growth Pact",
+      "description": "Renew the cadre bargain around delivery, trade, and quiet control.",
+      "icon": "📈",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "chn_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_managed_rise",
+      "name": "Managed Rise",
+      "description": "Close continuity as a managed rise that avoids an ideological crusade.",
+      "icon": "🧭",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "chn_growth_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "party_state"
+        },
+        {
+          "setFlag": "managed_rise"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_revival",
+      "name": "Neo-Maoist Revival",
+      "description": "Xi leads the cultural renaissance and sets the Red International in motion.",
+      "icon": "🟥",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "chn_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "neo_maoism"
+        },
+        {
+          "setLeader": "Xi Jinping"
+        },
+        {
+          "setFlag": "neo_maoist_revival"
+        },
+        {
+          "setGlobalFlag": "red_international_formed"
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "chn_continuity",
+        "chn_clique",
+        "chn_cyber"
+      ]
+    },
+    {
+      "id": "chn_red_schools",
+      "name": "Red Revival Schools",
+      "description": "Push the revival through schools and cadre training.",
+      "icon": "📕",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "chn_revival"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "red_international"
+          }
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_red_international",
+      "name": "Red International",
+      "description": "Organize the Red International as a bloc others can join or fear.",
+      "icon": "🌐",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "chn_red_schools"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "red_international"
+          }
+        },
+        {
+          "setGlobalFlag": "red_international_formed"
+        },
+        {
+          "logChronicle": "Beijing proclaims the Red International."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_east_wind",
+      "name": "East Wind",
+      "description": "Close the revival as an outward doctrine.",
+      "icon": "🌬️",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "chn_red_international"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "east_wind"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_clique",
+      "name": "Provincial Clique Crisis",
+      "description": "Crisis path: provincial cliques, fiscal strain, and a center that cannot command every province.",
+      "icon": "🧩",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "chn_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "provincial_crisis"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -10
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.9
+      },
+      "mutuallyExclusive": [
+        "chn_continuity",
+        "chn_revival",
+        "chn_cyber"
+      ]
+    },
+    {
+      "id": "chn_emergency_center",
+      "name": "Emergency Center",
+      "description": "The center rules by emergency committees while bargaining with the provinces.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "chn_clique"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Emergency Center"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_provincial_bargain",
+      "name": "Provincial Bargain",
+      "description": "Accept a bargained settlement that leaves the center thinner.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "chn_emergency_center"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "provincial_bargain"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_cyber",
+      "name": "Cyber-Mandate",
+      "description": "Wildcard: a cybernetic mandate treats planning, surveillance, and administration as one technical sovereign.",
+      "icon": "💠",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "chn_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "technocracy"
+        },
+        {
+          "setLeader": "Cyber-Mandate"
+        },
+        {
+          "setFlag": "cyber_mandate"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "mutuallyExclusive": [
+        "chn_continuity",
+        "chn_revival",
+        "chn_clique"
+      ]
+    },
+    {
+      "id": "chn_grid_sovereign",
+      "name": "Grid Sovereign",
+      "description": "Bind provinces through the planning grid rather than the old cadre ladder.",
+      "icon": "🛰️",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "chn_cyber"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "chn_signal_diplomacy",
+      "name": "Signal Diplomacy",
+      "description": "Project the mandate as a technical order, opportunistic if America fractures.",
+      "icon": "📡",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "chn_grid_sovereign"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "signal_diplomacy"
+        },
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1,
+        "modifiers": [
+          {
+            "when": {
+              "hasGlobalFlag": "usa_fractured"
+            },
+            "add": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "chn_mandate_seal",
+      "name": "Seal the Mandate",
+      "description": "Make the cybernetic settlement permanent.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "chn_signal_diplomacy"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "cyber_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "chn_cadre_drive",
+      "category": "Politics",
+      "name": "Cadre Drive",
+      "description": "Spend political power to reinforce stability.",
+      "cooldownTicks": 14,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 7
+    },
+    {
+      "id": "chn_study_campaign",
+      "category": "Politics",
+      "name": "Study Campaign",
+      "description": "A timed campaign that ends with a stability gain.",
+      "cooldownTicks": 24,
+      "effects": [
+        {
+          "setFlag": "study_campaign"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.5
+      },
+      "durationTicks": 6,
+      "removeEffects": [
+        {
+          "clearFlag": "study_campaign"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "chn_opportunist_pacific",
+      "category": "Diplomacy",
+      "name": "Pacific Opening",
+      "description": "If the United States has fractured, press a Pacific opening.",
+      "cooldownTicks": 28,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 4
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": -15
+          }
+        },
+        {
+          "setFlag": "pacific_opening"
+        }
+      ],
+      "aiWeight": {
+        "base": 1.4
+      },
+      "available": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "chn_trade_calm",
+      "category": "Economy",
+      "name": "Trade Calm",
+      "description": "Lower tension through managed trade.",
+      "cooldownTicks": 16,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "chn_revival_debate",
+      "title": "Debate in the Revival",
+      "description": "Cadres argue over whether the revival stays domestic or becomes an international doctrine.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "domestic",
+          "label": "Keep it domestic",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "outward",
+          "label": "Look outward",
+          "effects": [
+            {
+              "setFlag": "look_outward"
+            },
+            {
+              "setGlobalFlag": "red_international_formed"
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "chn_revival"
+      }
+    },
+    {
+      "id": "chn_usa_fracture",
+      "title": "Washington Comes Apart",
+      "description": "If America fractures, Beijing sees an opening and a risk.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "press",
+          "label": "Press the opening",
+          "effects": [
+            {
+              "setFlag": "pacific_opening"
+            },
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 5
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "wait",
+          "label": "Wait and watch",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "chn_red_call",
+      "title": "A Call from the Red International",
+      "description": "Partners ask whether Beijing will lead the bloc openly.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "lead",
+          "label": "Lead openly",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "red_international"
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "quiet",
+          "label": "Lead quietly",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 5
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "red_international_formed"
+      }
+    },
+    {
+      "id": "chn_harvest_congress",
+      "title": "A Planning Congress",
+      "description": "Planners argue over targets, provinces, and the pace of control.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "targets",
+          "label": "Raise the targets",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "ease",
+          "label": "Ease the provinces",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 80
+    }
+  ]
+}

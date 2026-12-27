@@ -6,6 +6,7 @@ import world from "world-atlas/countries-110m.json";
 import type { SimulationEngine } from "../engine/engine";
 import type { WorldState } from "../engine/state";
 import { alpha3ForFeature } from "../data/iso";
+import { FACTION_COLORS, ideologyColor, ideologyLabel } from "../ui/ideologies";
 
 export type MapMode = "political" | "ideology" | "factions" | "wars";
 
@@ -17,18 +18,6 @@ interface Props {
   onMode: (mode: MapMode) => void;
   onSelect: (tag: string) => void;
 }
-
-const IDEOLOGY_COLORS: Record<string, string> = {
-  reformist_left: "#4f8fd6",
-  green_technocracy: "#3faf78",
-  neo_maoist: "#c4453c",
-  neutral: "#8b95a3",
-};
-
-const FACTION_COLORS: Record<string, string> = {
-  atlantic_green: "#3faf78",
-  red_international: "#c4453c",
-};
 
 interface Shape {
   key: string;
@@ -72,7 +61,7 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }:
     const country = state.countries[owner];
     if (!country) return "#243140";
     if (mode === "political") return country.color;
-    if (mode === "ideology") return IDEOLOGY_COLORS[country.ideology] ?? "#8b7bb8";
+    if (mode === "ideology") return ideologyColor(country.ideology);
     if (mode === "factions") {
       if (!country.factionId) return "#4a5562";
       return FACTION_COLORS[country.factionId] ?? "#c2a15a";
@@ -160,6 +149,27 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }:
               </div>
               {state.wars.some((w) => w.a === hoverOwner || w.b === hoverOwner) && <div>At war</div>}
               {state.pending.some((p) => p.kind === "event" && (p.tag === hoverOwner || p.tag === null)) && <div>Pending event</div>}
+            </>
+          )}
+        </div>
+      )}
+      {mode !== "political" && (
+        <div className="map-legend">
+          {mode === "ideology" && Object.values(state.countries).map((c) => (
+            <span key={c.tag}><i style={{ background: ideologyColor(c.ideology) }} />{c.tag}: {ideologyLabel(c.ideology)}</span>
+          ))}
+          {mode === "factions" && (
+            <>
+              {Object.values(state.factions).map((f) => (
+                <span key={f.id}><i style={{ background: FACTION_COLORS[f.id] ?? "#c2a15a" }} />{f.name}</span>
+              ))}
+              <span><i style={{ background: "#4a5562" }} />No faction</span>
+            </>
+          )}
+          {mode === "wars" && (
+            <>
+              <span><i style={{ background: "#c4513c" }} />At war</span>
+              <span><i style={{ background: "#3d5166" }} />At peace</span>
             </>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SimulationEngine } from "./engine/engine";
 import type { ChronicleFilter } from "./engine/chronicle";
-import { demoModules, demoScenario } from "./data/demoScenario";
+import { world2025Modules, world2025Scenario } from "./data/world2025";
 import { TopBar, type Speed } from "./components/TopBar";
 import { WorldMap, type MapMode } from "./components/WorldMap";
 import { CountryPanel } from "./components/CountryPanel";
@@ -15,8 +15,8 @@ function makeEngine(seed: number, playerTag: string | null, autoPause: boolean) 
     seed,
     playerTag,
     autoPause,
-    modules: demoModules,
-    scenario: demoScenario,
+    modules: world2025Modules,
+    scenario: world2025Scenario,
   });
 }
 

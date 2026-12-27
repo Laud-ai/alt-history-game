@@ -1,0 +1,135 @@
+{
+  "id": "world-2025",
+  "name": "Great Fracture 2025",
+  "description": "Six modern starter countries at the opening of the Great Fracture.",
+  "startDate": "2025-01-20",
+  "tickUnit": "day",
+  "globalFlags": [],
+  "regions": [
+    {
+      "id": "USA",
+      "name": "United States",
+      "initialOwnerTag": "USA",
+      "coreTags": [
+        "USA"
+      ]
+    },
+    {
+      "id": "CHN",
+      "name": "China",
+      "initialOwnerTag": "CHN",
+      "coreTags": [
+        "CHN"
+      ]
+    },
+    {
+      "id": "DEU",
+      "name": "Germany",
+      "initialOwnerTag": "DEU",
+      "coreTags": [
+        "DEU"
+      ]
+    },
+    {
+      "id": "RUS",
+      "name": "Russia",
+      "initialOwnerTag": "RUS",
+      "coreTags": [
+        "RUS"
+      ]
+    },
+    {
+      "id": "FRA",
+      "name": "France",
+      "initialOwnerTag": "FRA",
+      "coreTags": [
+        "FRA"
+      ]
+    },
+    {
+      "id": "PRT",
+      "name": "Portugal",
+      "initialOwnerTag": "PRT",
+      "coreTags": [
+        "PRT"
+      ]
+    }
+  ],
+  "factions": [
+    {
+      "id": "atlantic_green",
+      "name": "Atlantic Green Bloc",
+      "leaderTag": "DEU",
+      "memberTags": []
+    },
+    {
+      "id": "revivalist_axis",
+      "name": "Revivalist Axis",
+      "leaderTag": "FRA",
+      "memberTags": []
+    },
+    {
+      "id": "red_international",
+      "name": "Red International",
+      "leaderTag": "CHN",
+      "memberTags": []
+    },
+    {
+      "id": "kleptocratic_axis",
+      "name": "Kleptocratic Axis",
+      "leaderTag": "FRA",
+      "memberTags": []
+    },
+    {
+      "id": "new_burgundy",
+      "name": "New Burgundy Alliance",
+      "leaderTag": "DEU",
+      "memberTags": []
+    }
+  ],
+  "wars": [],
+  "countrySlots": [
+    {
+      "tag": "USA",
+      "moduleIds": [
+        "usa-2025"
+      ],
+      "name": "United States"
+    },
+    {
+      "tag": "CHN",
+      "moduleIds": [
+        "chn-2025"
+      ],
+      "name": "China"
+    },
+    {
+      "tag": "DEU",
+      "moduleIds": [
+        "deu-2025"
+      ],
+      "name": "Germany"
+    },
+    {
+      "tag": "RUS",
+      "moduleIds": [
+        "rus-2025"
+      ],
+      "name": "Russia"
+    },
+    {
+      "tag": "FRA",
+      "moduleIds": [
+        "fra-2025"
+      ],
+      "name": "France"
+    },
+    {
+      "tag": "PRT",
+      "moduleIds": [
+        "prt-2025"
+      ],
+      "name": "Portugal"
+    }
+  ]
+}

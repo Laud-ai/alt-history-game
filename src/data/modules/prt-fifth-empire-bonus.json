@@ -1,0 +1,169 @@
+{
+  "id": "prt-fifth-empire-bonus",
+  "tag": "PRT",
+  "name": "Fifth Empire Bonus",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "PRT"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#8a7040",
+  "startingIdeology": "fifth_empire",
+  "startingLeader": "Sebastianist Council",
+  "startingFlags": [
+    "fifth_empire_bonus"
+  ],
+  "startingVars": {
+    "stability": 60,
+    "political_power": 36,
+    "tension": 14
+  },
+  "focuses": [
+    {
+      "id": "prt_bonus_return",
+      "name": "The Hidden King Returns",
+      "description": "Bonus tree: the Sebastianist myth becomes a program of maritime restoration.",
+      "icon": "🌅",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 1,
+      "prereqs": [],
+      "effects": [
+        {
+          "setFlag": "hidden_king"
+        },
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_bonus_isles",
+      "name": "Atlantic Isles",
+      "description": "Bind the Atlantic islands into the Fifth Empire project.",
+      "icon": "🏝️",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 2,
+      "prereqs": [
+        [
+          "prt_bonus_return"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "atlantic_isles"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "prt_bonus_federation",
+      "name": "Maritime Federation",
+      "description": "Proclaim an Atlantic maritime federation under the Fifth Empire.",
+      "icon": "🌊",
+      "durationTicks": 6,
+      "x": 8,
+      "y": 3,
+      "prereqs": [
+        [
+          "prt_bonus_isles"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "maritime_federation"
+        },
+        {
+          "logChronicle": "The Atlantic Maritime Federation is proclaimed."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "prt_bonus_voyage",
+      "category": "Wildcard",
+      "name": "Ceremonial Voyage",
+      "description": "A timed voyage that raises political power when it returns.",
+      "cooldownTicks": 18,
+      "effects": [
+        {
+          "setFlag": "ceremonial_voyage"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.5
+      },
+      "durationTicks": 4,
+      "removeEffects": [
+        {
+          "clearFlag": "ceremonial_voyage"
+        },
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 4
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "prt_bonus_omen",
+      "title": "An Omen at Sea",
+      "description": "Sailors report an omen that the council can embrace or quiet.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "embrace",
+          "label": "Embrace the omen",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "quiet",
+          "label": "Quiet the story",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "prt_bonus_return"
+      }
+    }
+  ],
+  "stackable": true
+}

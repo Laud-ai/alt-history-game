@@ -1,0 +1,693 @@
+{
+  "id": "fra-2025",
+  "tag": "FRA",
+  "name": "France",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "FRA"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#3f5ea8",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Emmanuel Macron",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 52,
+    "political_power": 45,
+    "tension": 28
+  },
+  "focuses": [
+    {
+      "id": "fra_opening",
+      "name": "Republican Crossroads",
+      "description": "Paris opens 2025: continuity, revivalist identity, collapse, or a neo-Bonapartist sixth republic.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_continuity",
+      "name": "Republican Continuity",
+      "description": "Business as usual: keep the Fifth Republic and the centrist bargain.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "fra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "republican_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "fra_revival",
+        "fra_collapse",
+        "fra_bonaparte"
+      ]
+    },
+    {
+      "id": "fra_institutions",
+      "name": "Defend the Institutions",
+      "description": "Steady the establishment through institutions and procedure.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "fra_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_fifth_republic",
+      "name": "Fifth Republic Holds",
+      "description": "Close continuity with the Fifth Republic intact.",
+      "icon": "⚖️",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "fra_institutions"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "fifth_republic_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_revival",
+      "name": "Identity First",
+      "description": "Le Pen path: national populism and the Revivalist Axis.",
+      "icon": "🟥",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "fra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "national_populism"
+        },
+        {
+          "setLeader": "Marine Le Pen"
+        },
+        {
+          "setFlag": "identity_first"
+        },
+        {
+          "setGlobalFlag": "revivalist_axis_formed"
+        },
+        {
+          "joinFaction": {
+            "faction": "revivalist_axis"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "fra_continuity",
+        "fra_collapse",
+        "fra_bonaparte"
+      ]
+    },
+    {
+      "id": "fra_sovereign_turn",
+      "name": "Sovereign Turn",
+      "description": "Put sovereignty and identity ahead of the green European project.",
+      "icon": "🛡️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "fra_revival"
+        ]
+      ],
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": -30
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_revivalist_axis",
+      "name": "Revivalist Axis",
+      "description": "Organize the Revivalist Axis as a bloc of sovereignist partners.",
+      "icon": "⚜️",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "fra_sovereign_turn"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "revivalist_axis"
+          }
+        },
+        {
+          "setGlobalFlag": "revivalist_axis_formed"
+        },
+        {
+          "logChronicle": "Paris proclaims the Revivalist Axis."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_identity_seal",
+      "name": "Seal Identity First",
+      "description": "Make the revivalist settlement permanent.",
+      "icon": "🔴",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "fra_revivalist_axis"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "identity_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_collapse",
+      "name": "Street Collapse",
+      "description": "Crisis path: street conflict, institutional deadlock, and a republic that cannot govern.",
+      "icon": "💥",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "fra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "french_collapse"
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.9
+      },
+      "mutuallyExclusive": [
+        "fra_continuity",
+        "fra_revival",
+        "fra_bonaparte"
+      ]
+    },
+    {
+      "id": "fra_emergency_rule",
+      "name": "Emergency Rule",
+      "description": "An emergency government tries to hold Paris.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "fra_collapse"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Emergency Government"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_communal_bargain",
+      "name": "Communal Bargain",
+      "description": "Accept local bargains and a thinner center.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "fra_emergency_rule"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "communal_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_bonaparte",
+      "name": "Sixth Republic",
+      "description": "Wildcard: a neo-Bonapartist Sixth Republic claims to stand above the parties.",
+      "icon": "🦅",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "fra_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "neo_bonapartism"
+        },
+        {
+          "setLeader": "Sixth Republic Directorate"
+        },
+        {
+          "setFlag": "sixth_republic"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "mutuallyExclusive": [
+        "fra_continuity",
+        "fra_revival",
+        "fra_collapse"
+      ]
+    },
+    {
+      "id": "fra_plebiscite",
+      "name": "National Plebiscite",
+      "description": "Seek a plebiscite that crowns the Sixth Republic.",
+      "icon": "🗳️",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "fra_bonaparte"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_imperial_memory",
+      "name": "Imperial Memory",
+      "description": "Use imperial memory as a foreign-policy style, without restoring an empire.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "fra_plebiscite"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "imperial_memory"
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": -10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "fra_sixth_seal",
+      "name": "Seal the Sixth Republic",
+      "description": "Make the neo-Bonapartist settlement permanent.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "fra_imperial_memory"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "sixth_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "fra_republican_rally",
+      "category": "Politics",
+      "name": "Republican Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "fra_security_session",
+      "category": "Security",
+      "name": "Security Session",
+      "description": "A timed session that lowers tension after it ends.",
+      "cooldownTicks": 20,
+      "effects": [
+        {
+          "setFlag": "security_session"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.6
+      },
+      "durationTicks": 5,
+      "removeEffects": [
+        {
+          "clearFlag": "security_session"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "fra_green_riposte",
+      "category": "Diplomacy",
+      "name": "Riposte to Atlantic Green",
+      "description": "If Atlantic Green has formed, answer it with a sovereignist line.",
+      "cooldownTicks": 24,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": -20
+          }
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1.1
+      },
+      "available": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "fra_lisbon_signal",
+      "category": "Diplomacy",
+      "name": "Signal to Lisbon",
+      "description": "Test whether Portugal will lean toward Paris or Berlin.",
+      "cooldownTicks": 18,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.7
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "fra_le_pen_mandate",
+      "title": "Identity First",
+      "description": "The revivalist victory asks whether the break with Berlin should be immediate.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "break",
+          "label": "Break with the green project",
+          "effects": [
+            {
+              "setGlobalFlag": "revivalist_axis_formed"
+            },
+            {
+              "setOpinion": {
+                "target": "DEU",
+                "value": -25
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "stage",
+          "label": "Stage the break",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "fra_revival"
+      }
+    },
+    {
+      "id": "fra_berlin_green",
+      "title": "Berlin Turns Green",
+      "description": "If Germany forms Atlantic Green, Paris decides whether to resist.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "resist",
+          "label": "Resist green imperialism",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "DEU",
+                "value": -20
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "negotiate",
+          "label": "Negotiate",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "fra_street_week",
+      "title": "A Week in the Streets",
+      "description": "Protests test the republic.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "concede",
+          "label": "Concede a reform",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "disperse",
+          "label": "Disperse the crowds",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 65
+    },
+    {
+      "id": "fra_plebiscite_rumor",
+      "title": "Talk of a Sixth Republic",
+      "description": "Commentators revive the idea of a republic above the parties.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "entertain",
+          "label": "Entertain the idea",
+          "effects": [
+            {
+              "setFlag": "sixth_rumor"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "reject",
+          "label": "Reject it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 95
+    }
+  ]
+}

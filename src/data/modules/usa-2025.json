@@ -1,0 +1,827 @@
+{
+  "id": "usa-2025",
+  "tag": "USA",
+  "name": "United States",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "USA"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#3d6fb6",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Donald Trump",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 55,
+    "political_power": 40,
+    "tension": 20
+  },
+  "focuses": [
+    {
+      "id": "usa_inauguration",
+      "name": "Inaugural Settlement",
+      "description": "Open the 2025 settlement and decide whether Washington holds, reforms, fractures, or hands power to a technical directorate.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        },
+        {
+          "logChronicle": "Washington opens the 2025 settlement."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_continuity",
+      "name": "Institutional Continuity",
+      "description": "Business as usual: keep the constitutional bargain and govern through the existing parties.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "usa_inauguration"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "usa_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "usa_reconstruction",
+        "usa_fracture",
+        "usa_silicon"
+      ]
+    },
+    {
+      "id": "usa_party_machine",
+      "name": "Party Machine",
+      "description": "Steady the establishment with patronage, courts, and a quieter Congress.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "usa_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_managed_republic",
+      "name": "Managed Republic",
+      "description": "Close the continuity path as a managed republic that refuses the ideological break.",
+      "icon": "⚖️",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "usa_party_machine"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "managed_republic"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_reconstruction",
+      "name": "New Reconstruction",
+      "description": "Pressley path: urban rebuilding, green industry, and a reformist left mandate.",
+      "icon": "🗽",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "usa_inauguration"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "eco_socialism"
+        },
+        {
+          "setLeader": "Ayanna Pressley"
+        },
+        {
+          "setFlag": "new_reconstruction"
+        }
+      ],
+      "aiWeight": {
+        "base": 2,
+        "modifiers": [
+          {
+            "when": {
+              "hasGlobalFlag": "atlantic_green_formed"
+            },
+            "factor": 1.6
+          }
+        ]
+      },
+      "mutuallyExclusive": [
+        "usa_continuity",
+        "usa_fracture",
+        "usa_silicon"
+      ]
+    },
+    {
+      "id": "usa_green_mandate",
+      "name": "Green Mandate",
+      "description": "Commit the reconstruction to the Atlantic Green program.",
+      "icon": "🌿",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "usa_reconstruction"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "green_mandate"
+        },
+        {
+          "setGlobalFlag": "atlantic_green_formed"
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_climate_pact",
+      "name": "Atlantic Climate Pact",
+      "description": "Bind Washington to Berlin if the Atlantic Green Bloc is forming.",
+      "icon": "🤝",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "usa_green_mandate"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 60
+          }
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green",
+            "tag": "DEU"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_degrowth_charter",
+      "name": "Degrowth Charter",
+      "description": "Finish the green path with a charter that treats climate policy as the national project.",
+      "icon": "🌎",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "usa_climate_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "degrowth_charter"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 4
+          }
+        },
+        {
+          "logChronicle": "The United States adopts the Degrowth Charter."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_fracture",
+      "name": "Constitutional Fracture",
+      "description": "Crisis path: deadlock, street conflict, and a union that starts to come apart.",
+      "icon": "💥",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "usa_inauguration"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "usa_fractured"
+        },
+        {
+          "setGlobalFlag": "usa_fractured"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 15
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "usa_continuity",
+        "usa_reconstruction",
+        "usa_silicon"
+      ]
+    },
+    {
+      "id": "usa_emergency_junta",
+      "name": "Emergency Directorate",
+      "description": "An emergency junta tries to hold the capital while states bargain for autonomy.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "usa_fracture"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setLeader": "Emergency Directorate"
+        },
+        {
+          "stackModule": "usa-fracture-crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_state_compacts",
+      "name": "State Compacts",
+      "description": "Recognize emergency compacts among states and accept a thinner federal center.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "usa_emergency_junta"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "state_compacts"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_silicon",
+      "name": "Silicon Directorate",
+      "description": "Wildcard: a technocratic directorate of platforms, labs, and logistics firms claims the mandate.",
+      "icon": "🛰️",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "usa_inauguration"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "technocracy"
+        },
+        {
+          "setLeader": "Silicon Directorate"
+        },
+        {
+          "setFlag": "silicon_directorate"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      },
+      "mutuallyExclusive": [
+        "usa_continuity",
+        "usa_reconstruction",
+        "usa_fracture"
+      ]
+    },
+    {
+      "id": "usa_platform_census",
+      "name": "Platform Census",
+      "description": "Replace party rolls with a platform census and algorithmic administration.",
+      "icon": "📡",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "usa_silicon"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 12
+          }
+        },
+        {
+          "setFlag": "platform_census"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_orbital_charter",
+      "name": "Orbital Charter",
+      "description": "Project the directorate outward as a technical charter for allies and rivals.",
+      "icon": "🚀",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "usa_platform_census"
+        ]
+      ],
+      "effects": [
+        {
+          "setGlobalFlag": "silicon_charter"
+        },
+        {
+          "setOpinion": {
+            "target": "CHN",
+            "value": -20
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "usa_directorate_seal",
+      "name": "Seal the Directorate",
+      "description": "Make the technocratic settlement permanent.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "usa_orbital_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "directorate_sealed"
+        },
+        {
+          "logChronicle": "The Silicon Directorate seals its charter."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "usa_public_works",
+      "category": "Domestic",
+      "name": "Fund Public Works",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 8
+    },
+    {
+      "id": "usa_emergency_session",
+      "category": "Domestic",
+      "name": "Emergency Session",
+      "description": "A timed session that steadies the government, then fades.",
+      "cooldownTicks": 20,
+      "effects": [
+        {
+          "setFlag": "emergency_session"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.6
+      },
+      "durationTicks": 6,
+      "removeEffects": [
+        {
+          "clearFlag": "emergency_session"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "usa_offer_green_pact",
+      "category": "Diplomacy",
+      "name": "Offer the Green Pact",
+      "description": "If Atlantic Green exists, join it and ease tension with Germany.",
+      "cooldownTicks": 30,
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 40
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1.2
+      },
+      "available": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "usa_pacific_brief",
+      "category": "Security",
+      "name": "Pacific Brief",
+      "description": "Raise tension and harden the line toward China.",
+      "cooldownTicks": 18,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 5
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "CHN",
+            "value": -25
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.7
+      }
+    },
+    {
+      "id": "usa_state_aid",
+      "category": "Crisis",
+      "name": "State Aid Compact",
+      "description": "Spend political power to calm a fractured union.",
+      "cooldownTicks": 16,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "available": {
+        "hasFlag": "usa_fractured"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "usa_reconstruction_dispatch",
+      "title": "The Reconstruction Address",
+      "description": "The reformist program asks whether the mandate will be spent on a green break or on holding the institutions together.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "press_green",
+          "label": "Press the green mandate",
+          "effects": [
+            {
+              "setFlag": "green_mandate"
+            },
+            {
+              "setGlobalFlag": "atlantic_green_formed"
+            }
+          ],
+          "aiChance": 3
+        },
+        {
+          "id": "hold_center",
+          "label": "Hold the center",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 5
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "usa_reconstruction"
+      }
+    },
+    {
+      "id": "usa_fracture_news",
+      "title": "States Defy the Capital",
+      "description": "Governors issue compacts of their own. The question is whether Washington negotiates or rules by emergency.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "negotiate",
+          "label": "Negotiate the compacts",
+          "effects": [
+            {
+              "setFlag": "state_compacts"
+            },
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "emergency",
+          "label": "Rule by emergency",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 8
+              }
+            },
+            {
+              "addVar": {
+                "var": "stability",
+                "value": -4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "usa_green_reaction",
+      "title": "Berlin Looks West",
+      "description": "If Germany has raised the Atlantic Green banner, Washington is asked to answer it.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "answer",
+          "label": "Answer Berlin",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "atlantic_green"
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "DEU",
+                "value": 35
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "decline",
+          "label": "Keep our own counsel",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "allOf": [
+          {
+            "hasGlobalFlag": "atlantic_green_formed"
+          },
+          {
+            "not": {
+              "inFaction": "atlantic_green"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "usa_midterm_weather",
+      "title": "A Season of Hearings",
+      "description": "Committees, markets, and street campaigns test how much strain the settlement can take.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "calm",
+          "label": "Cool the hearings",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": -4
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "escalate",
+          "label": "Let the fight run",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 5
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 70
+    },
+    {
+      "id": "world_fracture_widens",
+      "title": "The Fracture Widens",
+      "description": "Editors write that the old settlement is splitting into ideological blocs.",
+      "scope": "global",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "name_it",
+          "label": "Name the fracture",
+          "effects": [
+            {
+              "setGlobalFlag": "european_crisis"
+            },
+            {
+              "logChronicle": "World news: the fracture is named."
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "deny_it",
+          "label": "Call it a passing crisis",
+          "effects": [
+            {
+              "setGlobalFlag": "fracture_denied"
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 40
+    }
+  ]
+}

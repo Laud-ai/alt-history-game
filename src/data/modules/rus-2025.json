@@ -1,0 +1,694 @@
+{
+  "id": "rus-2025",
+  "tag": "RUS",
+  "name": "Russia",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "RUS"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#6d5a8a",
+  "startingIdeology": "authoritarian_nationalism",
+  "startingLeader": "Vladimir Putin",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 52,
+    "political_power": 45,
+    "tension": 28
+  },
+  "focuses": [
+    {
+      "id": "rus_opening",
+      "name": "Kremlin Settlement",
+      "description": "Moscow opens 2025: managed continuity, an Eurasian fortress, internal fracture, or a neo-tsarist turn.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_continuity",
+      "name": "Managed Continuity",
+      "description": "Business as usual: keep the existing power vertical and avoid a new ideological proclamation.",
+      "icon": "🏢",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "rus_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "managed_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "rus_fortress",
+        "rus_fracture",
+        "rus_tsar"
+      ]
+    },
+    {
+      "id": "rus_vertical",
+      "name": "Power Vertical",
+      "description": "Tighten administration without changing the public doctrine.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "rus_continuity"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_quiet_state",
+      "name": "Quiet State",
+      "description": "Close continuity as a quiet, managed state.",
+      "icon": "🧭",
+      "durationTicks": 6,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "rus_vertical"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "quiet_state"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_fortress",
+      "name": "Eurasian Fortress",
+      "description": "Major shift: seal Russia as a nationalist Eurasian fortress.",
+      "icon": "🛡️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "rus_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "authoritarian_nationalism"
+        },
+        {
+          "setFlag": "eurasian_fortress"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 2
+      },
+      "mutuallyExclusive": [
+        "rus_continuity",
+        "rus_fracture",
+        "rus_tsar"
+      ]
+    },
+    {
+      "id": "rus_border_seal",
+      "name": "Seal the Borders",
+      "description": "Harden the frontier and treat neighbors as a security belt.",
+      "icon": "🚧",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "rus_fortress"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "border_seal"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_eurasian_pact",
+      "name": "Eurasian Pact",
+      "description": "Bind the fortress doctrine into a pact of security and resources.",
+      "icon": "🦅",
+      "durationTicks": 6,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "rus_border_seal"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "eurasian_pact"
+        },
+        {
+          "logChronicle": "Moscow proclaims the Eurasian Fortress."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_fortress_seal",
+      "name": "Fortress Doctrine",
+      "description": "Make the fortress settlement permanent.",
+      "icon": "🏰",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "rus_eurasian_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 4
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_fracture",
+      "name": "Internal Fracture",
+      "description": "Crisis path: elite split, regional pressure, and a center that loses its monopoly.",
+      "icon": "💥",
+      "durationTicks": 6,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "rus_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "russian_fracture"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.9
+      },
+      "mutuallyExclusive": [
+        "rus_continuity",
+        "rus_fortress",
+        "rus_tsar"
+      ]
+    },
+    {
+      "id": "rus_emergency_command",
+      "name": "Emergency Command",
+      "description": "A security command rules by emergency while regions bargain.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "rus_fracture"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Emergency Command"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_regional_bargain",
+      "name": "Regional Bargain",
+      "description": "Accept a thinner center and regional bargains.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "rus_emergency_command"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "regional_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_tsar",
+      "name": "Neo-Tsarist Restoration",
+      "description": "Wildcard: restore a neo-tsarist court as the symbol of a new order.",
+      "icon": "👑",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "rus_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "monarchism"
+        },
+        {
+          "setLeader": "Neo-Tsarist Court"
+        },
+        {
+          "setFlag": "neo_tsarist"
+        }
+      ],
+      "aiWeight": {
+        "base": 0.7
+      },
+      "mutuallyExclusive": [
+        "rus_continuity",
+        "rus_fortress",
+        "rus_fracture"
+      ]
+    },
+    {
+      "id": "rus_court_charter",
+      "name": "Court Charter",
+      "description": "Write a court charter that places the restoration above the party state.",
+      "icon": "⚜️",
+      "durationTicks": 6,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "rus_tsar"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "rus_imperial_claim",
+      "name": "Imperial Claim",
+      "description": "Project the restoration as a civilizational claim, opportunistic if America fractures.",
+      "icon": "🦅",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "rus_court_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "imperial_claim"
+        }
+      ],
+      "aiWeight": {
+        "base": 1,
+        "modifiers": [
+          {
+            "when": {
+              "hasGlobalFlag": "usa_fractured"
+            },
+            "add": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "rus_crown_seal",
+      "name": "Seal the Crown",
+      "description": "Make the neo-tsarist settlement permanent.",
+      "icon": "👑",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "rus_imperial_claim"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "crown_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "rus_security_drive",
+      "category": "Security",
+      "name": "Security Drive",
+      "description": "Spend political power to reinforce stability.",
+      "cooldownTicks": 14,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 7
+    },
+    {
+      "id": "rus_mobilization_watch",
+      "category": "Security",
+      "name": "Mobilization Watch",
+      "description": "A timed watch that raises tension while it lasts, then leaves a stability gain.",
+      "cooldownTicks": 22,
+      "effects": [
+        {
+          "setFlag": "mobilization_watch"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.6
+      },
+      "durationTicks": 6,
+      "removeEffects": [
+        {
+          "clearFlag": "mobilization_watch"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "rus_opportunist_west",
+      "category": "Diplomacy",
+      "name": "Western Opening",
+      "description": "If the United States has fractured, probe for a western opening.",
+      "cooldownTicks": 28,
+      "effects": [
+        {
+          "setFlag": "western_opening"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1.3
+      },
+      "available": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "rus_resource_calm",
+      "category": "Economy",
+      "name": "Resource Calm",
+      "description": "Use resource deals to lower tension.",
+      "cooldownTicks": 16,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 0.8
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "rus_fortress_speech",
+      "title": "The Fortress Speech",
+      "description": "The Kremlin asks whether the fortress doctrine should be proclaimed at once.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "proclaim",
+          "label": "Proclaim it",
+          "effects": [
+            {
+              "setFlag": "eurasian_fortress"
+            },
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "delay",
+          "label": "Delay the proclamation",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "focusCompleted": "rus_fortress"
+      }
+    },
+    {
+      "id": "rus_usa_fracture",
+      "title": "An Opening in the West",
+      "description": "If America fractures, Moscow debates whether to probe or to wait.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "probe",
+          "label": "Probe the opening",
+          "effects": [
+            {
+              "setFlag": "western_opening"
+            },
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "wait",
+          "label": "Wait",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "usa_fractured"
+      }
+    },
+    {
+      "id": "rus_elite_murmur",
+      "title": "Murmurs in the Elite",
+      "description": "Factions inside the elite test the settlement.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "discipline",
+          "label": "Restore discipline",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "bargain",
+          "label": "Bargain with them",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": -3
+              }
+            },
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 70
+    },
+    {
+      "id": "rus_court_omen",
+      "title": "Omens of a Restoration",
+      "description": "Monarchist circles argue that the crisis years need a crown.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "listen",
+          "label": "Listen to the court",
+          "effects": [
+            {
+              "setFlag": "court_interest"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss the omen",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 90
+    }
+  ]
+}
