@@ -54,6 +54,8 @@ export class SimulationEngine {
   private decisionIndex = new Map<string, Decision>();
   private eventIndex = new Map<string, NarrativeEvent>();
   private forcedEvents: QueuedEvent[] = [];
+  /** When set, randomChance reads this copy and leaves the simulation RNG untouched. */
+  private previewRng: Mulberry32 | null = null;
 
   constructor(options: EngineOptions) {
     for (const mod of options.modules) this.modules.set(mod.id, mod);
@@ -85,6 +87,7 @@ export class SimulationEngine {
         vars,
         moduleIds: [...slot.moduleIds],
         completedFocuses: [],
+        bypassedFocuses: [],
         activeFocus: null,
         activeDecisions: [],
         decisionCooldowns: {},
@@ -237,6 +240,41 @@ export class SimulationEngine {
     return this.decisionsOf(tag).filter((decision) => this.isDecisionAvailable(tag, decision));
   }
 
+  /** Read-only UI query. Does not advance the simulation RNG. */
+  getAvailableFocuses(tag: string): FocusNode[] {
+    return this.withPreviewRng(() => this.availableFocuses(tag));
+  }
+
+  /** Read-only UI query. Does not advance the simulation RNG. */
+  getAvailableDecisions(tag: string): Decision[] {
+    return this.withPreviewRng(() => this.availableDecisions(tag));
+  }
+
+  /** Read-only condition check for UI. Does not advance the simulation RNG. */
+  peekCondition(condition: Condition, tag: string): boolean {
+    return this.withPreviewRng(() => this.evalCondition(condition, tag));
+  }
+
+  setPlayerTag(tag: string | null) {
+    this.state.playerTag = tag;
+    if (tag === null) this.state.pending = this.state.pending.filter((p) => p.kind !== "focus");
+  }
+
+  setAutoPause(value: boolean) {
+    this.autoPause = value;
+  }
+
+  private withPreviewRng<T>(fn: () => T): T {
+    const preview = new Mulberry32(this.rng.state);
+    preview.state = this.rng.state;
+    this.previewRng = preview;
+    try {
+      return fn();
+    } finally {
+      this.previewRng = null;
+    }
+  }
+
   chooseFocus(focusId: string): boolean {
     const tag = this.state.playerTag;
     if (!tag) return false;
@@ -369,8 +407,9 @@ export class SimulationEngine {
     if (!country) return;
     country.activeFocus = null;
     if (!country.completedFocuses.includes(focus.id)) country.completedFocuses.push(focus.id);
+    if (bypassed && !country.bypassedFocuses.includes(focus.id)) country.bypassedFocuses.push(focus.id);
     this.applyEffects(focus.effects, tag);
-    this.log("focus", tag, (bypassed ? "Bypassed focus: " : "Completed focus: ") + focus.name);
+    this.log("focus", tag, (bypassed ? "Bypassed focus: " : "Completed focus: ") + focus.name, "major");
   }
 
   private isFocusAvailable(tag: string, focus: FocusNode): boolean {
@@ -585,7 +624,10 @@ export class SimulationEngine {
       const region = this.state.regions[condition.controlsRegion];
       return region?.ownerTag === (condition.tag ?? tag);
     }
-    if ("randomChance" in condition) return this.rng.next() < condition.randomChance;
+    if ("randomChance" in condition) {
+      const roll = this.previewRng ? this.previewRng.next() : this.rng.next();
+      return roll < condition.randomChance;
+    }
     return false;
   }
 
@@ -786,13 +828,14 @@ export class SimulationEngine {
     country.factionId = null;
   }
 
-  private log(kind: ChronicleKind, tag: string | null, text: string) {
+  private log(kind: ChronicleKind, tag: string | null, text: string, importance?: "major" | "routine") {
     this.state.chronicle.push({
       tick: this.state.tick,
       date: this.state.date,
       kind,
       tag,
       text,
+      importance: importance ?? (kind === "decision" ? "routine" : "major"),
     });
   }
 }

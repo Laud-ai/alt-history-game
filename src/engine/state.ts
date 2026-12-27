@@ -13,12 +13,15 @@ export type ChronicleKind =
   | "leader"
   | "note";
 
+export type ChronicleImportance = "major" | "routine";
+
 export interface ChronicleEntry {
   tick: number;
   date: string;
   kind: ChronicleKind;
   tag: string | null;
   text: string;
+  importance: ChronicleImportance;
 }
 
 export interface ActiveFocus {
@@ -41,6 +44,7 @@ export interface CountryState {
   vars: Record<string, number>;
   moduleIds: string[];
   completedFocuses: string[];
+  bypassedFocuses: string[];
   activeFocus: ActiveFocus | null;
   activeDecisions: ActiveDecision[];
   decisionCooldowns: Record<string, number>;
