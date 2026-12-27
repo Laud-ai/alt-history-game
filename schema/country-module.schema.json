@@ -1,0 +1,983 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alt-history-game.local/schema/country-module.schema.json",
+  "title": "CountryModule",
+  "type": "object",
+  "required": [
+    "id",
+    "tag",
+    "name",
+    "era",
+    "sourceMod",
+    "compatibleTags",
+    "tags",
+    "color",
+    "startingIdeology",
+    "startingLeader",
+    "startingFlags",
+    "startingVars",
+    "focuses",
+    "decisions",
+    "events"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "tag": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "era": {
+      "type": "string"
+    },
+    "sourceMod": {
+      "type": "string"
+    },
+    "compatibleTags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "color": {
+      "type": "string"
+    },
+    "startingIdeology": {
+      "type": "string"
+    },
+    "startingLeader": {
+      "type": "string"
+    },
+    "startingFlags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "startingVars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "focuses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/FocusNode"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Decision"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/NarrativeEvent"
+      }
+    },
+    "replacesModuleId": {
+      "type": "string"
+    },
+    "stackable": {
+      "type": "boolean"
+    },
+    "chainNext": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "moduleId"
+            ],
+            "properties": {
+              "moduleId": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "Condition": {
+      "$id": "#/definitions/Condition",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allOf"
+          ],
+          "properties": {
+            "allOf": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anyOf"
+          ],
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/Condition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hasFlag"
+          ],
+          "properties": {
+            "hasFlag": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hasGlobalFlag"
+          ],
+          "properties": {
+            "hasGlobalFlag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ideologyIs"
+          ],
+          "properties": {
+            "ideologyIs": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "varCompare"
+          ],
+          "properties": {
+            "varCompare": {
+              "type": "object",
+              "required": [
+                "var",
+                "op",
+                "value"
+              ],
+              "properties": {
+                "var": {
+                  "type": "string"
+                },
+                "op": {
+                  "enum": [
+                    "<",
+                    "<=",
+                    "==",
+                    "!=",
+                    ">=",
+                    ">"
+                  ]
+                },
+                "value": {
+                  "type": "number"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "focusCompleted"
+          ],
+          "properties": {
+            "focusCompleted": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dateAfter"
+          ],
+          "properties": {
+            "dateAfter": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dateBefore"
+          ],
+          "properties": {
+            "dateBefore": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "atWarWith"
+          ],
+          "properties": {
+            "atWarWith": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inFaction"
+          ],
+          "properties": {
+            "inFaction": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "controlsRegion"
+          ],
+          "properties": {
+            "controlsRegion": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "randomChance"
+          ],
+          "properties": {
+            "randomChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      ]
+    },
+    "Effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "setFlag"
+          ],
+          "properties": {
+            "setFlag": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "clearFlag"
+          ],
+          "properties": {
+            "clearFlag": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "setGlobalFlag"
+          ],
+          "properties": {
+            "setGlobalFlag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "clearGlobalFlag"
+          ],
+          "properties": {
+            "clearGlobalFlag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "setVar"
+          ],
+          "properties": {
+            "setVar": {
+              "type": "object",
+              "required": [
+                "var",
+                "value"
+              ],
+              "properties": {
+                "var": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "addVar"
+          ],
+          "properties": {
+            "addVar": {
+              "type": "object",
+              "required": [
+                "var",
+                "value"
+              ],
+              "properties": {
+                "var": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "setIdeology"
+          ],
+          "properties": {
+            "setIdeology": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "setLeader"
+          ],
+          "properties": {
+            "setLeader": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "completeFocus"
+          ],
+          "properties": {
+            "completeFocus": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "swapModule"
+          ],
+          "properties": {
+            "swapModule": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "stackModule"
+          ],
+          "properties": {
+            "stackModule": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "fireEvent"
+          ],
+          "properties": {
+            "fireEvent": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "transferRegion"
+          ],
+          "properties": {
+            "transferRegion": {
+              "type": "object",
+              "required": [
+                "region",
+                "to"
+              ],
+              "properties": {
+                "region": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "createFaction"
+          ],
+          "properties": {
+            "createFaction": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "leader": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "joinFaction"
+          ],
+          "properties": {
+            "joinFaction": {
+              "type": "object",
+              "required": [
+                "faction"
+              ],
+              "properties": {
+                "faction": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "leaveFaction"
+          ],
+          "properties": {
+            "leaveFaction": {
+              "oneOf": [
+                {
+                  "const": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "tag": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "declareWar"
+          ],
+          "properties": {
+            "declareWar": {
+              "type": "object",
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "makePeace"
+          ],
+          "properties": {
+            "makePeace": {
+              "type": "object",
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "setOpinion"
+          ],
+          "properties": {
+            "setOpinion": {
+              "type": "object",
+              "required": [
+                "target",
+                "value"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "logChronicle"
+          ],
+          "properties": {
+            "logChronicle": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "randomList"
+          ],
+          "properties": {
+            "randomList": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "weight",
+                  "effects"
+                ],
+                "properties": {
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "effects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Effect"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AiWeight": {
+      "type": "object",
+      "required": [
+        "base"
+      ],
+      "properties": {
+        "base": {
+          "type": "number"
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "when"
+            ],
+            "properties": {
+              "when": {
+                "$ref": "#/definitions/Condition"
+              },
+              "add": {
+                "type": "number"
+              },
+              "factor": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "FocusNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "durationTicks",
+        "x",
+        "y",
+        "prereqs",
+        "effects",
+        "aiWeight"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "durationTicks": {
+          "type": "number",
+          "minimum": 0
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "prereqs": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "AND of OR-groups, like HOI4 prerequisite blocks."
+        },
+        "mutuallyExclusive": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "available": {
+          "$ref": "#/definitions/Condition"
+        },
+        "bypass": {
+          "$ref": "#/definitions/Condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Effect"
+          }
+        },
+        "aiWeight": {
+          "$ref": "#/definitions/AiWeight"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "name",
+        "description",
+        "effects",
+        "aiWeight"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "visible": {
+          "$ref": "#/definitions/Condition"
+        },
+        "available": {
+          "$ref": "#/definitions/Condition"
+        },
+        "costVar": {
+          "type": "string"
+        },
+        "cost": {
+          "type": "number"
+        },
+        "cooldownTicks": {
+          "type": "number"
+        },
+        "durationTicks": {
+          "type": "number"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Effect"
+          }
+        },
+        "removeEffects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Effect"
+          }
+        },
+        "aiWeight": {
+          "$ref": "#/definitions/AiWeight"
+        }
+      }
+    },
+    "NarrativeEvent": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "description",
+        "scope",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "country",
+            "global"
+          ]
+        },
+        "isTriggeredOnly": {
+          "type": "boolean"
+        },
+        "fireOnce": {
+          "type": "boolean"
+        },
+        "trigger": {
+          "$ref": "#/definitions/Condition"
+        },
+        "mtthTicks": {
+          "type": "number"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "effects",
+              "aiChance"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "tooltip": {
+                "type": "string"
+              },
+              "available": {
+                "$ref": "#/definitions/Condition"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Effect"
+                }
+              },
+              "aiChance": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
