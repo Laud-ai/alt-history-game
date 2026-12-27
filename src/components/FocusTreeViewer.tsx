@@ -29,6 +29,11 @@ const CELL_H = 118;
 const NODE_W = 180;
 const NODE_H = 96;
 
+function displayIcon(icon?: string) {
+  if (!icon || icon.startsWith("GFX_")) return "◆";
+  return icon;
+}
+
 export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onExpand }: Props) {
   const focuses = engine.focusesOf(tag);
   const available = new Set(engine.getAvailableFocuses(tag).map((f) => f.id));
@@ -140,7 +145,7 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
               <g key={focus.id} className="focus-node" transform={"translate(" + p.x + " " + p.y + ")"} onClick={() => setSelectedId(focus.id)}>
                 <rect width={NODE_W} height={NODE_H} rx={8} fill="#182433" stroke={selectedId === focus.id ? "#f0d59a" : STATUS_COLOR[status]} strokeWidth={selectedId === focus.id ? 2.4 : 1.4} />
                 <rect x={0} y={0} width={6} height={NODE_H} rx={3} fill={STATUS_COLOR[status]} />
-                <text x={14} y={24} fontSize={18}>{focus.icon ?? "◆"}</text>
+                <text x={14} y={24} fontSize={18}>{displayIcon(focus.icon)}</text>
                 <foreignObject x={36} y={6} width={NODE_W - 44} height={46}>
                   <div className="focus-title">{focus.name}</div>
                 </foreignObject>
@@ -156,7 +161,7 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
       {selected && selectedStatus && (
         <div className="detail">
           <div className="row">
-            <strong>{selected.icon ?? "◆"} {selected.name}</strong>
+            <strong>{displayIcon(selected.icon)} {selected.name}</strong>
             <span style={{ color: STATUS_COLOR[selectedStatus] }}>{selectedStatus}</span>
           </div>
           <p>{selected.description}</p>

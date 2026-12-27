@@ -701,6 +701,55 @@
         }
       ],
       "mtthTicks": 70
+    },
+    {
+      "id": "prt_italy_mediterranean",
+      "title": "Mediterranean Link with Italy",
+      "description": "Lisbon weighs a Mediterranean link with Rome.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "link",
+          "label": "Open the link",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "ITA",
+                "value": 15
+              }
+            },
+            {
+              "setFlag": "mediterranean_link"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "wait",
+          "label": "Wait",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "anyOf": [
+          {
+            "hasGlobalFlag": "kleptocratic_axis_formed"
+          },
+          {
+            "hasGlobalFlag": "atlantic_green_formed"
+          }
+        ]
+      }
     }
   ]
 }

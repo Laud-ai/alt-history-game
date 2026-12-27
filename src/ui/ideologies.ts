@@ -15,6 +15,11 @@ export const IDEOLOGY_COLORS: Record<string, string> = {
   neo_bonapartism: "#6d6aa8",
   syndicalism: "#b5526a",
   emergency_junta: "#8a5a44",
+  intermarium: "#b56b4a",
+  kleptocracy: "#8a6a3a",
+  neo_venetian: "#3d7ea6",
+  new_burgundy: "#6d8aa8",
+  trade_confederation: "#c6a15a",
   neutral: "#8b95a3",
 };
 
@@ -31,6 +36,11 @@ export const IDEOLOGY_LABELS: Record<string, string> = {
   fifth_empire: "Fifth Empire",
   neo_bonapartism: "Neo-Bonapartism",
   syndicalism: "Syndicalism",
+  intermarium: "Intermarium",
+  kleptocracy: "Kleptocracy",
+  neo_venetian: "Neo-Venetian",
+  new_burgundy: "New Burgundy",
+  trade_confederation: "Trade Confederation",
   emergency_junta: "Emergency Junta",
 };
 

@@ -711,6 +711,70 @@
         }
       ],
       "mtthTicks": 75
+    },
+    {
+      "id": "deu_burgundy_klepto_watch",
+      "title": "Neutral Flanders and Kleptocratic Rome",
+      "description": "Berlin reacts if New Burgundy is proclaimed or the Kleptocratic Axis is formed.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "contain",
+          "label": "Contain the shock",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": -6
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "ITA",
+                "value": -6
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "engage",
+          "label": "Engage diplomatically",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": 6
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "ITA",
+                "value": 4
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "anyOf": [
+          {
+            "hasGlobalFlag": "new_burgundy_proclaimed"
+          },
+          {
+            "hasGlobalFlag": "kleptocratic_axis_formed"
+          }
+        ]
+      }
     }
   ]
 }

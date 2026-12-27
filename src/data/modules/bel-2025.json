@@ -1,0 +1,705 @@
+{
+  "id": "bel-2025",
+  "tag": "BEL",
+  "name": "Belgium",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "BEL"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#d4b24a",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Alexander De Croo",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "bel_opening",
+      "name": "Belgian Crossroads",
+      "description": "Brussels opens 2025 between federal continuity, a Flanders-led New Burgundy, a linguistic partition crisis, and a Low Countries trade confederation.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_federal",
+      "name": "Brussels Federal Continuity",
+      "description": "Keep the federal compromise and the Brussels institutions.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "bel_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "federal_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bel_burgundy",
+        "bel_partition",
+        "bel_trade"
+      ]
+    },
+    {
+      "id": "bel_community_pact",
+      "name": "Community Pact",
+      "description": "Renew the bargain among the communities.",
+      "icon": "🤝",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "bel_federal"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_federal_seal",
+      "name": "Federation Holds",
+      "description": "Seal business as usual.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "bel_community_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "federation_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_burgundy",
+      "name": "New Burgundy Armed Neutrality",
+      "description": "Flanders leads an armed neutral fortress and proclaims New Burgundy.",
+      "icon": "🛡️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "bel_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "new_burgundy"
+        },
+        {
+          "setLeader": "Flemish Neutrality Council"
+        },
+        {
+          "setFlag": "new_burgundy"
+        },
+        {
+          "setGlobalFlag": "new_burgundy_proclaimed"
+        },
+        {
+          "joinFaction": {
+            "faction": "new_burgundy"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bel_federal",
+        "bel_partition",
+        "bel_trade"
+      ]
+    },
+    {
+      "id": "bel_fortress_ports",
+      "name": "Neutral Fortress Ports",
+      "description": "Arm the ports while refusing both blocs.",
+      "icon": "⚓",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "bel_burgundy"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 4
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": -10
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": -8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_burgundy_alliance",
+      "name": "New Burgundy Alliance",
+      "description": "Invite armed neutrals into the New Burgundy Alliance.",
+      "icon": "🏰",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "bel_fortress_ports"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "new_burgundy"
+          }
+        },
+        {
+          "setGlobalFlag": "new_burgundy_proclaimed"
+        },
+        {
+          "logChronicle": "Flanders proclaims New Burgundy armed neutrality."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_burgundy_seal",
+      "name": "Seal New Burgundy",
+      "description": "Lock the armed neutral settlement.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "bel_burgundy_alliance"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "burgundy_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_partition",
+      "name": "Linguistic Partition Crisis",
+      "description": "The language border becomes a constitutional break.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "bel_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "linguistic_partition"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bel_federal",
+        "bel_burgundy",
+        "bel_trade"
+      ]
+    },
+    {
+      "id": "bel_caretaker",
+      "name": "Caretaker Communities",
+      "description": "Community caretakers replace the federal cabinet.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "bel_partition"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Community Caretaker Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_border_bargain",
+      "name": "Language Border Bargain",
+      "description": "A hard bargain freezes the partition.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "bel_caretaker"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "language_border_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_trade",
+      "name": "Low Countries Trade Confederation",
+      "description": "A wildcard confederation of ports, canals, and customs.",
+      "icon": "🚢",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "bel_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "trade_confederation"
+        },
+        {
+          "setLeader": "Trade Confederation Board"
+        },
+        {
+          "setFlag": "low_countries_trade"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "bel_federal",
+        "bel_burgundy",
+        "bel_partition"
+      ]
+    },
+    {
+      "id": "bel_customs_union",
+      "name": "Canal Customs Union",
+      "description": "Bind the Low Countries through customs.",
+      "icon": "📦",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "bel_trade"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_merchant_charter",
+      "name": "Merchant Charter",
+      "description": "Write the charter of the trade confederation.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "bel_customs_union"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "merchant_charter"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "bel_trade_seal",
+      "name": "Seal the Trade Confederation",
+      "description": "Lock the wildcard trade settlement.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "bel_merchant_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "trade_sealed"
+        },
+        {
+          "logChronicle": "Brussels proclaims the Low Countries Trade Confederation."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "bel_federal_rally",
+      "category": "Politics",
+      "name": "Federal Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "bel_port_watch",
+      "category": "Security",
+      "name": "Port Watch",
+      "description": "A temporary watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "bel_paris_channel",
+      "category": "Diplomacy",
+      "name": "Paris Channel",
+      "description": "Open a channel with France.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "bel_berlin_channel",
+      "category": "Diplomacy",
+      "name": "Berlin Channel",
+      "description": "Open a channel with Germany.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "bel_revivalist_pressure",
+      "title": "Revivalist Pressure",
+      "description": "The Revivalist Axis presses the Low Countries.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "resist",
+          "label": "Resist",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": -12
+              }
+            },
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "accommodate",
+          "label": "Accommodate",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": 8
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "bel_klepto_ports",
+      "title": "Cartel Interest in the Ports",
+      "description": "Kleptocratic networks look toward Antwerp.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "close",
+          "label": "Close the ports to them",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "bargain",
+          "label": "Bargain",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "kleptocratic_axis_formed"
+      }
+    },
+    {
+      "id": "bel_language_week",
+      "title": "Language Week",
+      "description": "A language dispute fills the federal agenda.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "compromise",
+          "label": "Compromise",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "harden",
+          "label": "Harden positions",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 66
+    },
+    {
+      "id": "bel_burgundy_pamphlet",
+      "title": "Burgundy Pamphlet",
+      "description": "Pamphlets revive the old Burgundian name.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "read",
+          "label": "Read it",
+          "effects": [
+            {
+              "setFlag": "burgundy_pamphlet"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 98
+    }
+  ]
+}

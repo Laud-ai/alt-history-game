@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import type { CountryModule, ScenarioDefinition, ValidationIssue } from "../schema/types";
+import { compileClausewitzImport, type ClausewitzImportPreview } from "../parser/browserImport";
+import sampleFocus from "../../tests/fixtures/sample_hoi4_focus.txt?raw";
+import sampleLoc from "../../tests/fixtures/sample_l_english.yml?raw";
 import {
   applyAssignments,
   assignmentsFromScenario,
@@ -20,6 +23,7 @@ interface Props {
   onClose: () => void;
   onRegistryChange: (modules: CountryModule[]) => void;
   onApply: (scenario: ScenarioDefinition, modules: CountryModule[]) => void;
+  onInspectCountry?: (tag: string) => void;
 }
 
 function downloadJson(filename: string, text: string) {
@@ -42,6 +46,14 @@ export function ModuleManagerModal(props: Props) {
   const [paste, setPaste] = useState("");
   const [errors, setErrors] = useState<ValidationIssue[]>([]);
   const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState<"setup" | "clausewitz">("setup");
+  const [cwTag, setCwTag] = useState("USA");
+  const [cwCustomTag, setCwCustomTag] = useState("");
+  const [cwModuleId, setCwModuleId] = useState("hoi4-import");
+  const [cwModuleName, setCwModuleName] = useState("Imported HOI4 Tree");
+  const [cwFocus, setCwFocus] = useState("");
+  const [cwLoc, setCwLoc] = useState("");
+  const [cwPreview, setCwPreview] = useState<ClausewitzImportPreview | null>(null);
 
   const stackable = useMemo(() => registry.filter((m) => m.stackable), [registry]);
 
@@ -104,6 +116,51 @@ export function ModuleManagerModal(props: Props) {
     setNotice("Imported scenario " + result.scenario.id + ". Apply to restart.");
   }
 
+
+  function chosenTag() {
+    return (cwTag === "custom" ? cwCustomTag : cwTag).trim().toUpperCase();
+  }
+
+  function parsePreview() {
+    const preview = compileClausewitzImport({
+      focusSource: cwFocus,
+      localizationSource: cwLoc,
+      targetTag: chosenTag(),
+      moduleId: cwModuleId,
+      moduleName: cwModuleName,
+    });
+    setCwPreview(preview);
+    return preview;
+  }
+
+  function loadClausewitz() {
+    const preview = parsePreview();
+    if (!preview.ok || !preview.module) return;
+    const mod = preview.module;
+    const nextRegistry = registry.filter((item) => item.id !== mod.id).concat([mod]);
+    const tag = chosenTag();
+    const known = assignments.some((item) => item.tag === tag);
+    const nextAssignments = known ? swapBaseModule(assignments, tag, mod.id) : assignments;
+    const nextScenario = applyAssignments(draftScenario, nextAssignments);
+    commitRegistry(nextRegistry);
+    setAssignments(nextAssignments);
+    setDraftScenario(nextScenario);
+    if (known) {
+      props.onApply(nextScenario, nextRegistry);
+      props.onInspectCountry?.(tag);
+      setNotice("Loaded " + mod.id + " onto " + tag + ".");
+    } else {
+      setNotice("Registered " + mod.id + ". Assign it in the swapper.");
+    }
+  }
+
+  function readTextFile(file: File | undefined, setter: (value: string) => void) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setter(String(reader.result ?? ""));
+    reader.readAsText(file);
+  }
+
   return (
     <div className="modal-back" onClick={props.onClose}>
       <div className="modal setup-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Modules / Setup">
@@ -112,6 +169,11 @@ export function ModuleManagerModal(props: Props) {
           <button onClick={props.onClose}>Close</button>
         </div>
         <p className="muted">Swap a base module, stack bonus modules, randomize the world, or import and export JSON.</p>
+        <div className="tabs">
+          <button className={tab === "setup" ? "active" : ""} onClick={() => setTab("setup")}>Swapper / Stacker and JSON</button>
+          <button className={tab === "clausewitz" ? "active" : ""} onClick={() => setTab("clausewitz")}>HOI4 Clausewitz Import</button>
+        </div>
+        {tab === "setup" && (<>
 
         {assignments.map((assignment) => {
           const baseId = assignment.moduleIds[0] ?? "";
@@ -210,6 +272,82 @@ export function ModuleManagerModal(props: Props) {
           </div>
         </div>
 
+        </>)}
+        {tab === "clausewitz" && (
+          <div className="clausewitz-import">
+            <div className="setup-row">
+              <label>
+                Target Country Tag
+                <select aria-label="Target Country Tag" value={cwTag} onChange={(e) => setCwTag(e.target.value)}>
+                  {draftScenario.countrySlots.map((slot) => (
+                    <option key={slot.tag} value={slot.tag}>{slot.tag}</option>
+                  ))}
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              {cwTag === "custom" && (
+                <label>
+                  Custom tag
+                  <input aria-label="Custom tag" value={cwCustomTag} onChange={(e) => setCwCustomTag(e.target.value)} maxLength={3} />
+                </label>
+              )}
+              <label>
+                Module ID
+                <input aria-label="Module ID" value={cwModuleId} onChange={(e) => setCwModuleId(e.target.value)} />
+              </label>
+              <label>
+                Module Name
+                <input aria-label="Module Name" value={cwModuleName} onChange={(e) => setCwModuleName(e.target.value)} />
+              </label>
+            </div>
+            <label>
+              HOI4 focus tree script
+              <textarea aria-label="HOI4 focus tree script" value={cwFocus} onChange={(e) => setCwFocus(e.target.value)} />
+            </label>
+            <label className="group">
+              Focus script file
+              <input type="file" accept=".txt,text/plain" onChange={(e) => readTextFile(e.target.files?.[0], setCwFocus)} />
+            </label>
+            <label>
+              Optional l_english localization
+              <textarea aria-label="HOI4 localization" value={cwLoc} onChange={(e) => setCwLoc(e.target.value)} />
+            </label>
+            <label className="group">
+              Localization file
+              <input type="file" accept=".yml,text/plain" onChange={(e) => readTextFile(e.target.files?.[0], setCwLoc)} />
+            </label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+              <button onClick={() => { setCwFocus(sampleFocus); setCwLoc(sampleLoc); setCwPreview(null); }}>Load Sample HOI4 Script</button>
+              <button onClick={() => parsePreview()}>Parse & Preview</button>
+              <button className="primary" onClick={loadClausewitz}>Load into Game</button>
+            </div>
+            {cwPreview && (
+              <div className="cw-preview">
+                <div>Extracted focuses: {cwPreview.focusCount}</div>
+                <div>Prerequisite links: {cwPreview.prerequisiteLinkCount}</div>
+                <div>Mutually exclusive links: {cwPreview.mutuallyExclusiveCount}</div>
+                <div>Grid bounds: {cwPreview.bounds ? "x " + cwPreview.bounds.minX + " to " + cwPreview.bounds.maxX + ", y " + cwPreview.bounds.minY + " to " + cwPreview.bounds.maxY : "none"}</div>
+                <div>Schema validation: {cwPreview.validationErrors.length === 0 && cwPreview.errors.length === 0 ? "passed with 0 errors" : "failed"}</div>
+                {cwPreview.module && (
+                  <ul>
+                    {cwPreview.module.focuses.map((focus) => (
+                      <li key={focus.id}>{focus.icon ?? ""} {focus.name} ({focus.x}, {focus.y})</li>
+                    ))}
+                  </ul>
+                )}
+                {cwPreview.warnings.length > 0 && (
+                  <ul className="muted">{cwPreview.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+                )}
+                {(cwPreview.errors.length > 0 || cwPreview.validationErrors.length > 0) && (
+                  <ul className="error-list">
+                    {cwPreview.errors.map((error) => <li key={error}>{error}</li>)}
+                    {cwPreview.validationErrors.map((error, i) => <li key={i}>{error.path}: {error.message}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         {notice && <p className="muted">{notice}</p>}
         {errors.length > 0 && (
           <ul className="error-list">

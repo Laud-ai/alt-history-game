@@ -160,6 +160,11 @@ export function App() {
             modulesRef.current = next;
             setRegistry(next);
           }}
+          onInspectCountry={(tag) => {
+            setSelectedTag(tag);
+            setSetupOpen(false);
+            setFocusOverlay(true);
+          }}
           onApply={(nextScenario, nextModules) => {
             scenarioRef.current = nextScenario;
             modulesRef.current = nextModules;

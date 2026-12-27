@@ -1,7 +1,7 @@
 {
   "id": "world-2025",
   "name": "Great Fracture 2025",
-  "description": "Six modern starter countries at the opening of the Great Fracture.",
+  "description": "Nine modern starter countries at the opening of the Great Fracture.",
   "startDate": "2025-01-20",
   "tickUnit": "day",
   "globalFlags": [],
@@ -53,6 +53,30 @@
       "coreTags": [
         "PRT"
       ]
+    },
+    {
+      "id": "POL",
+      "name": "Poland",
+      "initialOwnerTag": "POL",
+      "coreTags": [
+        "POL"
+      ]
+    },
+    {
+      "id": "ITA",
+      "name": "Italy",
+      "initialOwnerTag": "ITA",
+      "coreTags": [
+        "ITA"
+      ]
+    },
+    {
+      "id": "BEL",
+      "name": "Belgium",
+      "initialOwnerTag": "BEL",
+      "coreTags": [
+        "BEL"
+      ]
     }
   ],
   "factions": [
@@ -77,13 +101,13 @@
     {
       "id": "kleptocratic_axis",
       "name": "Kleptocratic Axis",
-      "leaderTag": "FRA",
+      "leaderTag": "ITA",
       "memberTags": []
     },
     {
       "id": "new_burgundy",
       "name": "New Burgundy Alliance",
-      "leaderTag": "DEU",
+      "leaderTag": "BEL",
       "memberTags": []
     }
   ],
@@ -130,6 +154,27 @@
         "prt-2025"
       ],
       "name": "Portugal"
+    },
+    {
+      "tag": "POL",
+      "moduleIds": [
+        "pol-2025"
+      ],
+      "name": "Poland"
+    },
+    {
+      "tag": "ITA",
+      "moduleIds": [
+        "ita-2025"
+      ],
+      "name": "Italy"
+    },
+    {
+      "tag": "BEL",
+      "moduleIds": [
+        "bel-2025"
+      ],
+      "name": "Belgium"
     }
   ]
 }

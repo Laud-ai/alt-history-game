@@ -1,0 +1,708 @@
+{
+  "id": "ita-2025",
+  "tag": "ITA",
+  "name": "Italy",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "ITA"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#3f8f6b",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Giorgia Meloni",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "ita_opening",
+      "name": "Italian Crossroads",
+      "description": "Rome opens 2025 between parliamentary continuity, a shadow syndicate, a Mezzogiorno fracture, and a Neo-Venetian republic.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_parliamentary",
+      "name": "Parliamentary Continuity",
+      "description": "Keep the parliamentary republic and the governing coalition.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "ita_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "parliamentary_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "ita_syndicate",
+        "ita_mezzogiorno",
+        "ita_venetian"
+      ]
+    },
+    {
+      "id": "ita_budget_pact",
+      "name": "Budget Pact",
+      "description": "Pass a stabilizing budget through parliament.",
+      "icon": "💶",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "ita_parliamentary"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_continuity_seal",
+      "name": "Parliament Holds",
+      "description": "Seal business as usual.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "ita_budget_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "parliament_holds"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_syndicate",
+      "name": "Shadow Syndicate",
+      "description": "A kleptocratic network steps out of the shadows and claims the state.",
+      "icon": "🕶️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "ita_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "kleptocracy"
+        },
+        {
+          "setLeader": "Syndicate Directorate"
+        },
+        {
+          "setFlag": "shadow_syndicate"
+        },
+        {
+          "setGlobalFlag": "kleptocratic_axis_formed"
+        },
+        {
+          "joinFaction": {
+            "faction": "kleptocratic_axis"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "ita_parliamentary",
+        "ita_mezzogiorno",
+        "ita_venetian"
+      ]
+    },
+    {
+      "id": "ita_med_cartel",
+      "name": "Mediterranean Cartel Network",
+      "description": "Link Mediterranean ports into the cartel network.",
+      "icon": "⚓",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "ita_syndicate"
+        ]
+      ],
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": -15
+          }
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 5
+          }
+        },
+        {
+          "logChronicle": "Rome ties Mediterranean cartel networks into the Kleptocratic Axis."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_klepto_axis",
+      "name": "Lead the Kleptocratic Axis",
+      "description": "Rome forms and leads the Kleptocratic Axis across Mediterranean and transatlantic cartel networks.",
+      "icon": "💰",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "ita_med_cartel"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "kleptocratic_axis"
+          }
+        },
+        {
+          "setGlobalFlag": "kleptocratic_axis_formed"
+        },
+        {
+          "setOpinion": {
+            "target": "USA",
+            "value": -20
+          }
+        },
+        {
+          "logChronicle": "Rome leads the Kleptocratic Axis."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_syndicate_seal",
+      "name": "Seal the Syndicate",
+      "description": "Lock the kleptocratic settlement.",
+      "icon": "🂡",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "ita_klepto_axis"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "syndicate_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_mezzogiorno",
+      "name": "Mezzogiorno Constitutional Fracture",
+      "description": "The south breaks the constitutional bargain.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "ita_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "mezzogiorno_fracture"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "ita_parliamentary",
+        "ita_syndicate",
+        "ita_venetian"
+      ]
+    },
+    {
+      "id": "ita_prefects",
+      "name": "Prefect Emergency",
+      "description": "Prefects and security commands replace ordinary government.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "ita_mezzogiorno"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Prefect Emergency Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_southern_bargain",
+      "name": "Southern Bargain",
+      "description": "A hard bargain freezes the fracture.",
+      "icon": "🗺️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "ita_prefects"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "southern_bargain"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_venetian",
+      "name": "Neo-Venetian Maritime Republic",
+      "description": "A wildcard maritime republic revives Venetian and Futurist ambitions.",
+      "icon": "🦁",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "ita_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "neo_venetian"
+        },
+        {
+          "setLeader": "Maritime Directorate"
+        },
+        {
+          "setFlag": "neo_venetian"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "ita_parliamentary",
+        "ita_syndicate",
+        "ita_mezzogiorno"
+      ]
+    },
+    {
+      "id": "ita_adriatic_fleet",
+      "name": "Adriatic Fleet Charter",
+      "description": "Charter a merchant and naval league.",
+      "icon": "🚢",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "ita_venetian"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_futurist_manifesto",
+      "name": "Futurist Manifesto",
+      "description": "Proclaim a Futurist republic of ports and speed.",
+      "icon": "⚡",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "ita_adriatic_fleet"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "futurist_manifesto"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "ita_venetian_seal",
+      "name": "Seal the Maritime Republic",
+      "description": "Lock the wildcard maritime settlement.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "ita_futurist_manifesto"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "venetian_sealed"
+        },
+        {
+          "logChronicle": "Italy proclaims the Neo-Venetian Maritime Republic."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ita_parliamentary_rally",
+      "category": "Politics",
+      "name": "Parliamentary Rally",
+      "description": "Spend political power to raise stability.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "ita_port_watch",
+      "category": "Security",
+      "name": "Port Watch",
+      "description": "A temporary port watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ita_lisbon_lane",
+      "category": "Diplomacy",
+      "name": "Lisbon Lane",
+      "description": "Open a Mediterranean channel with Portugal.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "PRT",
+            "value": 12
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "ita_berlin_note",
+      "category": "Diplomacy",
+      "name": "Berlin Note",
+      "description": "Send a note to Germany.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "ita_lisbon_mediterranean",
+      "title": "Mediterranean Signal from Lisbon",
+      "description": "Lisbon proposes a Mediterranean understanding.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "accept",
+          "label": "Accept the lane",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "PRT",
+                "value": 15
+              }
+            },
+            {
+              "setFlag": "mediterranean_link"
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "atlantic_green_formed"
+      }
+    },
+    {
+      "id": "ita_burgundy_trade",
+      "title": "Burgundy and the Ports",
+      "description": "A New Burgundy proclamation unsettles northern trade.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "hedge",
+          "label": "Hedge the ports",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "court",
+          "label": "Court Flanders",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": 10
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "new_burgundy_proclaimed"
+      }
+    },
+    {
+      "id": "ita_south_unrest",
+      "title": "Southern Unrest",
+      "description": "Protests in the Mezzogiorno test the government.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "aid",
+          "label": "Send aid",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "ignore",
+          "label": "Wait it out",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 68
+    },
+    {
+      "id": "ita_syndicate_rumor",
+      "title": "Syndicate Rumor",
+      "description": "Rumors describe a shadow network inside the ports.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "investigate",
+          "label": "Investigate",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "deny",
+          "label": "Deny it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 1
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 92
+    }
+  ]
+}

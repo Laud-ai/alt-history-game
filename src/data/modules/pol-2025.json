@@ -1,0 +1,721 @@
+{
+  "id": "pol-2025",
+  "tag": "POL",
+  "name": "Poland",
+  "era": "2025",
+  "sourceMod": "great-fracture",
+  "compatibleTags": [
+    "POL"
+  ],
+  "tags": [
+    "great-fracture",
+    "2025"
+  ],
+  "color": "#c4453c",
+  "startingIdeology": "liberal_democracy",
+  "startingLeader": "Donald Tusk",
+  "startingFlags": [],
+  "startingVars": {
+    "stability": 54,
+    "political_power": 42,
+    "tension": 30
+  },
+  "focuses": [
+    {
+      "id": "pol_opening",
+      "name": "Vistula Crossroads",
+      "description": "Warsaw opens 2025 between civic EU continuity, a Ziobro revivalist fortress, an eastern border deadlock, and an Intermarium commonwealth.",
+      "icon": "🗳️",
+      "durationTicks": 5,
+      "x": 3,
+      "y": 0,
+      "prereqs": [],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 6
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_civic",
+      "name": "Civic EU Continuity",
+      "description": "Keep the civic coalition and the European track.",
+      "icon": "🏛️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 1,
+      "prereqs": [
+        [
+          "pol_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "civic_eu_continuity"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 5
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "pol_ziobro",
+        "pol_deadlock",
+        "pol_intermarium"
+      ]
+    },
+    {
+      "id": "pol_rule_of_law",
+      "name": "Restore the Courts",
+      "description": "Reopen the judicial bargain with Brussels.",
+      "icon": "⚖️",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 2,
+      "prereqs": [
+        [
+          "pol_civic"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 8
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 15
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_civic_seal",
+      "name": "Civic Compact Holds",
+      "description": "Seal business as usual under the civic government.",
+      "icon": "🇪🇺",
+      "durationTicks": 7,
+      "x": 0,
+      "y": 3,
+      "prereqs": [
+        [
+          "pol_rule_of_law"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "liberal_democracy"
+        },
+        {
+          "setFlag": "civic_compact"
+        },
+        {
+          "joinFaction": {
+            "faction": "atlantic_green"
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_ziobro",
+      "name": "Ziobro Revivalist Fortress",
+      "description": "Zbigniew Ziobro turns Poland into a revivalist fortress aligned with Le Pen's France.",
+      "icon": "🛡️",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 1,
+      "prereqs": [
+        [
+          "pol_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "national_populism"
+        },
+        {
+          "setLeader": "Zbigniew Ziobro"
+        },
+        {
+          "setFlag": "ziobro_fortress"
+        },
+        {
+          "joinFaction": {
+            "faction": "revivalist_axis"
+          }
+        },
+        {
+          "setGlobalFlag": "revivalist_axis_formed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "pol_civic",
+        "pol_deadlock",
+        "pol_intermarium"
+      ]
+    },
+    {
+      "id": "pol_border_wall",
+      "name": "Fortress Border",
+      "description": "Harden the eastern frontier and the identity line.",
+      "icon": "🧱",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 2,
+      "prereqs": [
+        [
+          "pol_ziobro"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 6
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "RUS",
+            "value": -20
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_meat_axis",
+      "name": "Join the Revivalist Axis",
+      "description": "Bind Warsaw to the Revivalist Axis led from Paris.",
+      "icon": "🥩",
+      "durationTicks": 7,
+      "x": 2,
+      "y": 3,
+      "prereqs": [
+        [
+          "pol_border_wall"
+        ]
+      ],
+      "effects": [
+        {
+          "joinFaction": {
+            "faction": "revivalist_axis"
+          }
+        },
+        {
+          "setGlobalFlag": "revivalist_axis_formed"
+        },
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": 25
+          }
+        },
+        {
+          "logChronicle": "Warsaw joins the Revivalist Axis."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_fortress_seal",
+      "name": "Seal the Fortress",
+      "description": "Lock the revivalist settlement.",
+      "icon": "🔴",
+      "durationTicks": 5,
+      "x": 2,
+      "y": 4,
+      "prereqs": [
+        [
+          "pol_meat_axis"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "fortress_sealed"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_deadlock",
+      "name": "Eastern Border Deadlock",
+      "description": "The eastern border crisis freezes government and splits the parties.",
+      "icon": "💥",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 1,
+      "prereqs": [
+        [
+          "pol_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "emergency_junta"
+        },
+        {
+          "setFlag": "eastern_deadlock"
+        },
+        {
+          "addVar": {
+            "var": "stability",
+            "value": -12
+          }
+        },
+        {
+          "setGlobalFlag": "european_crisis"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "pol_civic",
+        "pol_ziobro",
+        "pol_intermarium"
+      ]
+    },
+    {
+      "id": "pol_caretaker",
+      "name": "Caretaker Command",
+      "description": "A caretaker security council takes the ministries.",
+      "icon": "🚨",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 2,
+      "prereqs": [
+        [
+          "pol_deadlock"
+        ]
+      ],
+      "effects": [
+        {
+          "setLeader": "Border Caretaker Council"
+        },
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 7
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_frozen_front",
+      "name": "Frozen Front",
+      "description": "The deadlock hardens into a managed emergency.",
+      "icon": "❄️",
+      "durationTicks": 7,
+      "x": 4,
+      "y": 3,
+      "prereqs": [
+        [
+          "pol_caretaker"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "frozen_front"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_intermarium",
+      "name": "Intermarium Neo-Commonwealth",
+      "description": "A wildcard commonwealth project between the Baltic and the Black Sea.",
+      "icon": "🦅",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 1,
+      "prereqs": [
+        [
+          "pol_opening"
+        ]
+      ],
+      "effects": [
+        {
+          "setIdeology": "intermarium"
+        },
+        {
+          "setLeader": "Intermarium Council"
+        },
+        {
+          "setFlag": "intermarium_project"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "mutuallyExclusive": [
+        "pol_civic",
+        "pol_ziobro",
+        "pol_deadlock"
+      ]
+    },
+    {
+      "id": "pol_baltic_pact",
+      "name": "Baltic to Black Sea Pact",
+      "description": "Invite neighbors into a neo-commonwealth.",
+      "icon": "🌊",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 2,
+      "prereqs": [
+        [
+          "pol_intermarium"
+        ]
+      ],
+      "effects": [
+        {
+          "addVar": {
+            "var": "political_power",
+            "value": 10
+          }
+        },
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": -8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_commonwealth_charter",
+      "name": "Commonwealth Charter",
+      "description": "Write the charter of the neo-commonwealth.",
+      "icon": "📜",
+      "durationTicks": 7,
+      "x": 6,
+      "y": 3,
+      "prereqs": [
+        [
+          "pol_baltic_pact"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "commonwealth_charter"
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    },
+    {
+      "id": "pol_intermarium_seal",
+      "name": "Seal the Intermarium",
+      "description": "Proclaim the wildcard commonwealth.",
+      "icon": "🔷",
+      "durationTicks": 5,
+      "x": 6,
+      "y": 4,
+      "prereqs": [
+        [
+          "pol_commonwealth_charter"
+        ]
+      ],
+      "effects": [
+        {
+          "setFlag": "intermarium_sealed"
+        },
+        {
+          "logChronicle": "Warsaw proclaims the Intermarium Neo-Commonwealth."
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "pol_civic_rally",
+      "category": "Politics",
+      "name": "Civic Rally",
+      "description": "Spend political power to steady the coalition.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "stability",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "pol_border_watch",
+      "category": "Security",
+      "name": "Border Watch",
+      "description": "A temporary watch that raises tension, then eases it.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": 3
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6,
+      "durationTicks": 10,
+      "removeEffects": [
+        {
+          "addVar": {
+            "var": "tension",
+            "value": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_brussels_channel",
+      "category": "Diplomacy",
+      "name": "Brussels Channel",
+      "description": "Spend political power to improve ties with Germany.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "DEU",
+            "value": 10
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    },
+    {
+      "id": "pol_paris_signal",
+      "category": "Diplomacy",
+      "name": "Paris Signal",
+      "description": "Open a channel toward France.",
+      "cooldownTicks": 12,
+      "effects": [
+        {
+          "setOpinion": {
+            "target": "FRA",
+            "value": 8
+          }
+        }
+      ],
+      "aiWeight": {
+        "base": 1
+      },
+      "costVar": "political_power",
+      "cost": 6
+    }
+  ],
+  "events": [
+    {
+      "id": "pol_revivalist_echo",
+      "title": "Echo of the Revivalist Axis",
+      "description": "Paris has proclaimed the Revivalist Axis. Warsaw must answer.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "join",
+          "label": "Align with Paris",
+          "effects": [
+            {
+              "joinFaction": {
+                "faction": "revivalist_axis"
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": 20
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "hold",
+          "label": "Keep the civic line",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "FRA",
+                "value": -10
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "revivalist_axis_formed"
+      }
+    },
+    {
+      "id": "pol_burgundy_watch",
+      "title": "Flanders Declares Neutrality",
+      "description": "A New Burgundy proclamation changes the northern balance.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "note",
+          "label": "Note the proclamation",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": -5
+              }
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "court",
+          "label": "Court the neutral bloc",
+          "effects": [
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": 10
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "hasGlobalFlag": "new_burgundy_proclaimed"
+      }
+    },
+    {
+      "id": "pol_coalition_strain",
+      "title": "Coalition Strain",
+      "description": "The governing coalition argues over the courts and the border.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "mediate",
+          "label": "Mediate",
+          "effects": [
+            {
+              "addVar": {
+                "var": "stability",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "press",
+          "label": "Press the dispute",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "mtthTicks": 70
+    },
+    {
+      "id": "pol_intermarium_talk",
+      "title": "Commonwealth Talk",
+      "description": "Pamphlets revive the Intermarium idea.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "listen",
+          "label": "Listen",
+          "effects": [
+            {
+              "setFlag": "intermarium_talk"
+            }
+          ],
+          "aiChance": 1
+        },
+        {
+          "id": "dismiss",
+          "label": "Dismiss it",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 2
+              }
+            }
+          ],
+          "aiChance": 2
+        }
+      ],
+      "mtthTicks": 100
+    }
+  ]
+}

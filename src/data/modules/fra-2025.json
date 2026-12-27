@@ -688,6 +688,64 @@
         }
       ],
       "mtthTicks": 95
+    },
+    {
+      "id": "fra_burgundy_klepto_watch",
+      "title": "Burgundy and the Syndicate",
+      "description": "Paris reacts if New Burgundy is proclaimed or the Kleptocratic Axis is formed.",
+      "scope": "country",
+      "fireOnce": true,
+      "options": [
+        {
+          "id": "warn",
+          "label": "Warn the new bloc",
+          "effects": [
+            {
+              "addVar": {
+                "var": "tension",
+                "value": 3
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "BEL",
+                "value": -8
+              }
+            },
+            {
+              "setOpinion": {
+                "target": "ITA",
+                "value": -8
+              }
+            }
+          ],
+          "aiChance": 2
+        },
+        {
+          "id": "bargain",
+          "label": "Open a bargain",
+          "effects": [
+            {
+              "addVar": {
+                "var": "political_power",
+                "value": 3
+              }
+            }
+          ],
+          "aiChance": 1
+        }
+      ],
+      "isTriggeredOnly": true,
+      "trigger": {
+        "anyOf": [
+          {
+            "hasGlobalFlag": "new_burgundy_proclaimed"
+          },
+          {
+            "hasGlobalFlag": "kleptocratic_axis_formed"
+          }
+        ]
+      }
     }
   ]
 }
