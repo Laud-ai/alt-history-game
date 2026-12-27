@@ -9,6 +9,9 @@ import { ChroniclePanel } from "./components/ChroniclePanel";
 import { EventModal } from "./components/EventModal";
 import { FocusTreeViewer } from "./components/FocusTreeViewer";
 import { ModuleManagerModal } from "./components/ModuleManagerModal";
+import { TimelineBar } from "./components/TimelineBar";
+import type { WorldState } from "./engine/state";
+import { buildRunSave, parseRunSave, type RunSave } from "./setup/saveFile";
 import type { CountryModule, ScenarioDefinition } from "./schema/types";
 import { cloneJson } from "./setup/worldSetup";
 import "./styles.css";
@@ -50,6 +53,9 @@ export function App() {
   const [filter, setFilter] = useState<ChronicleFilter>("major");
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [focusOverlay, setFocusOverlay] = useState(false);
+  const liveRef = useRef<WorldState | null>(null);
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null);
+  const [saveNotice, setSaveNotice] = useState("");
 
   const engine = engineRef.current;
   const state = engine.snapshot();
@@ -65,10 +71,92 @@ export function App() {
   }, [playing, speed]);
 
   function resetWith(nextSeed: number, playerTag = engineRef.current.state.playerTag) {
+    liveRef.current = null;
+    setHistoryIndex(null);
     engineRef.current = makeEngine(nextSeed, playerTag, autoPause, modulesRef.current, scenarioRef.current);
     setSeed(nextSeed);
     setSeedDraft(String(nextSeed));
     setPlaying(false);
+    bump();
+  }
+
+
+  function downloadSave(save: RunSave) {
+    const blob = new Blob([JSON.stringify(save, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "alt-history-run-tick-" + save.state.tick + ".json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function currentSave(): RunSave {
+    const engineNow = engineRef.current;
+    if (liveRef.current) {
+      const viewing = engineNow.snapshot();
+      engineNow.restore(liveRef.current);
+      engineNow.captureCheckpoint();
+      const save = buildRunSave(scenarioRef.current, modulesRef.current, engineNow.exportSave());
+      engineNow.restore(viewing);
+      return save;
+    }
+    engineNow.captureCheckpoint();
+    return buildRunSave(scenarioRef.current, modulesRef.current, engineNow.exportSave());
+  }
+
+  function applySave(save: RunSave) {
+    scenarioRef.current = save.scenario;
+    modulesRef.current = save.modules;
+    setRegistry(save.modules);
+    const next = makeEngine(save.state.seed, save.state.playerTag, autoPause, save.modules, save.scenario);
+    next.loadSave({ kind: "alt-history-save", version: 1, state: save.state, history: save.history });
+    engineRef.current = next;
+    liveRef.current = null;
+    setHistoryIndex(null);
+    setSeed(save.state.seed);
+    setSeedDraft(String(save.state.seed));
+    setPlaying(false);
+    setSaveNotice("Loaded run at tick " + save.state.tick + ".");
+    bump();
+  }
+
+  function scrubTo(index: number) {
+    const engineNow = engineRef.current;
+    if (liveRef.current === null) {
+      engineNow.captureCheckpoint();
+      liveRef.current = engineNow.snapshot();
+    }
+    const snap = engineNow.history[index];
+    if (!snap) return;
+    const latest = engineNow.history.length - 1;
+    if (index >= latest && liveRef.current) {
+      engineNow.restore(liveRef.current);
+      liveRef.current = null;
+      setHistoryIndex(null);
+      setPlaying(false);
+      bump();
+      return;
+    }
+    engineNow.restoreCheckpoint(index);
+    setHistoryIndex(index);
+    setPlaying(false);
+    bump();
+  }
+
+  function returnToLive() {
+    if (liveRef.current) engineRef.current.restore(liveRef.current);
+    liveRef.current = null;
+    setHistoryIndex(null);
+    bump();
+  }
+
+  function branchFromHere() {
+    engineRef.current.truncateHistoryAfter(engineRef.current.state.tick);
+    liveRef.current = null;
+    setHistoryIndex(null);
+    setPlaying(false);
+    setSaveNotice("Branched from tick " + engineRef.current.state.tick + ".");
     bump();
   }
 
@@ -90,9 +178,9 @@ export function App() {
         playerTag={state.playerTag}
         selectedTag={selectedTag}
         autoPause={autoPause}
-        onPlayPause={() => setPlaying((p) => !p)}
+        onPlayPause={() => { if (historyIndex !== null) return; setPlaying((p) => !p); }}
         onSpeed={setSpeed}
-        onStep={(n) => { engine.step(n); bump(); }}
+        onStep={(n) => { if (historyIndex !== null) return; engine.step(n); bump(); }}
         onSeedDraft={setSeedDraft}
         onNewSeed={() => {
           const parsed = Number(seedDraft);
@@ -106,6 +194,39 @@ export function App() {
           bump();
         }}
         onOpenSetup={() => setSetupOpen(true)}
+        onSaveRun={() => downloadSave(currentSave())}
+        onLoadRun={(file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseRunSave(String(reader.result ?? ""));
+            if (!parsed.ok) {
+              setSaveNotice(parsed.error);
+              return;
+            }
+            applySave(parsed.save);
+          };
+          reader.readAsText(file);
+        }}
+        onQuickSave={() => {
+          localStorage.setItem("alt-history-quick-save", JSON.stringify(currentSave()));
+          setSaveNotice("Quick save stored.");
+          bump();
+        }}
+        onQuickLoad={() => {
+          const text = localStorage.getItem("alt-history-quick-save");
+          if (!text) {
+            setSaveNotice("No quick save stored.");
+            bump();
+            return;
+          }
+          const parsed = parseRunSave(text);
+          if (!parsed.ok) {
+            setSaveNotice(parsed.error);
+            bump();
+            return;
+          }
+          applySave(parsed.save);
+        }}
         onAutoPause={(value) => {
           setAutoPause(value);
           engine.setAutoPause(value);
@@ -113,6 +234,7 @@ export function App() {
         }}
       />
       <div className="workspace">
+        <div className="map-column">
         <WorldMap
           engine={engine}
           state={state}
@@ -121,6 +243,18 @@ export function App() {
           onMode={setMode}
           onSelect={setSelectedTag}
         />
+        <TimelineBar
+          checkpoints={engine.history}
+          index={historyIndex ?? Math.max(0, engine.history.length - 1)}
+          viewingHistory={historyIndex !== null}
+          inspectedDate={state.date}
+          liveDate={liveRef.current?.date ?? state.date}
+          onIndex={scrubTo}
+          onReturnLive={returnToLive}
+          onBranch={branchFromHere}
+        />
+        {saveNotice && <div className="muted save-notice">{saveNotice}</div>}
+        </div>
         <CountryPanel
           engine={engine}
           state={state}

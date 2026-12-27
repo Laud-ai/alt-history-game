@@ -238,3 +238,30 @@ button:disabled { opacity: 0.45; cursor: default; }
   max-width: 100%;
 }
 .error-list { color: #f0a090; font-size: 13px; }
+
+.map-column {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.timeline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: #121b26;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.timeline-bar input[type="range"] { flex: 1; min-width: 120px; }
+.history-badge {
+  color: #1a1408;
+  background: var(--gold);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.save-notice { font-size: 12px; }

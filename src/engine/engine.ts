@@ -37,12 +37,71 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
+function cloneSnapshotState(state: WorldState, rngState: number): WorldState {
+  const countries: WorldState["countries"] = {};
+  for (const tag of Object.keys(state.countries)) {
+    const country = state.countries[tag]!;
+    countries[tag] = {
+      ...country,
+      flags: country.flags.slice(),
+      vars: { ...country.vars },
+      moduleIds: country.moduleIds.slice(),
+      completedFocuses: country.completedFocuses.slice(),
+      bypassedFocuses: country.bypassedFocuses.slice(),
+      activeFocus: country.activeFocus ? { ...country.activeFocus } : null,
+      activeDecisions: country.activeDecisions.map((item) => ({ ...item })),
+      decisionCooldowns: { ...country.decisionCooldowns },
+      firedEvents: country.firedEvents.slice(),
+      eventArmed: { ...country.eventArmed },
+      opinions: { ...country.opinions },
+    };
+  }
+  const regions: WorldState["regions"] = {};
+  for (const id of Object.keys(state.regions)) {
+    const region = state.regions[id]!;
+    regions[id] = { ...region, coreTags: region.coreTags.slice() };
+  }
+  const factions: WorldState["factions"] = {};
+  for (const id of Object.keys(state.factions)) {
+    const faction = state.factions[id]!;
+    factions[id] = { ...faction, memberTags: faction.memberTags.slice() };
+  }
+  return {
+    ...state,
+    rngState,
+    globalFlags: state.globalFlags.slice(),
+    countries,
+    regions,
+    factions,
+    wars: state.wars.map((war) => ({ ...war })),
+    chronicle: [],
+    pending: structuredClone(state.pending),
+    firedGlobalEvents: state.firedGlobalEvents.slice(),
+    globalEventArmed: { ...state.globalEventArmed },
+  };
+}
+
 function sortedTags(countries: Record<string, CountryState>): string[] {
   return Object.keys(countries).sort();
 }
 
 function warKey(a: string, b: string): string {
   return a < b ? a + "|" + b : b + "|" + a;
+}
+
+export interface WorldSnapshot {
+  tick: number;
+  date: string;
+  major: boolean;
+  state: WorldState;
+  chronicleLength?: number;
+}
+
+export interface SaveFile {
+  kind: "alt-history-save";
+  version: 1;
+  state: WorldState;
+  history: WorldSnapshot[];
 }
 
 export class SimulationEngine {
@@ -54,6 +113,8 @@ export class SimulationEngine {
   private decisionIndex = new Map<string, Decision>();
   private eventIndex = new Map<string, NarrativeEvent>();
   private forcedEvents: QueuedEvent[] = [];
+  history: WorldSnapshot[] = [];
+  private chronicleArchive: WorldState["chronicle"] = [];
   /** When set, randomChance reads this copy and leaves the simulation RNG untouched. */
   private previewRng: Mulberry32 | null = null;
 
@@ -64,6 +125,7 @@ export class SimulationEngine {
     this.rng = new Mulberry32(seed);
     this.state = this.buildInitial(options.scenario, seed, options.playerTag ?? null);
     this.reindex();
+    this.recordSnapshot(false);
   }
 
   private buildInitial(scenario: ScenarioDefinition, seed: number, playerTag: string | null): WorldState {
@@ -167,6 +229,80 @@ export class SimulationEngine {
     this.rng.state = snapshot.rngState;
     this.forcedEvents = [];
     this.reindex();
+  }
+
+  exportSave(): SaveFile {
+    return {
+      kind: "alt-history-save",
+      version: 1,
+      state: this.snapshot(),
+      history: this.history.map((snap) => ({
+        tick: snap.tick,
+        date: snap.date,
+        major: snap.major,
+        state: this.materialize(snap),
+      })),
+    };
+  }
+
+  materialize(snap: WorldSnapshot): WorldState {
+    const state = clone(snap.state);
+    if (state.chronicle.length === 0 && (snap.chronicleLength ?? 0) > 0) {
+      state.chronicle = this.chronicleArchive.slice(0, snap.chronicleLength).map((entry) => ({ ...entry }));
+    }
+    return state;
+  }
+
+  restoreCheckpoint(index: number) {
+    const snap = this.history[index];
+    if (!snap) return;
+    this.restore(this.materialize(snap));
+  }
+
+  loadSave(save: SaveFile) {
+    this.restore(save.state);
+    this.chronicleArchive = this.state.chronicle;
+    this.history = clone(save.history ?? []);
+    if (this.history.length === 0) this.recordSnapshot(false);
+  }
+
+  captureCheckpoint() {
+    this.recordSnapshot(false);
+  }
+
+  truncateHistoryAfter(tick: number) {
+    this.chronicleArchive = this.state.chronicle;
+    this.history = this.history.filter((snap) => snap.tick <= tick);
+    const last = this.history[this.history.length - 1];
+    if (!last || last.tick !== this.state.tick) this.recordSnapshot(false);
+  }
+
+  private recordSnapshot(major: boolean) {
+    if (this.state.chronicle.length >= this.chronicleArchive.length) this.chronicleArchive = this.state.chronicle;
+    const chronicleLength = this.state.chronicle.length;
+    const compact = cloneSnapshotState(this.state, this.rng.state);
+    const last = this.history[this.history.length - 1];
+    if (last && last.tick === this.state.tick) {
+      last.major = last.major || major;
+      last.date = this.state.date;
+      last.state = compact;
+      last.chronicleLength = chronicleLength;
+      return;
+    }
+    this.history.push({
+      tick: this.state.tick,
+      date: this.state.date,
+      major,
+      state: compact,
+      chronicleLength,
+    });
+    this.thinHistory();
+  }
+
+  private thinHistory() {
+    if (this.history.length <= 200) return;
+    const kept = this.history.filter((_snap, index) => index === 0 || index === this.history.length - 1 || index % 2 === 0);
+    this.history = kept.length <= 200 ? kept : [kept[0]!, ...kept.slice(-(199))];
   }
 
   getChronicle() {
@@ -335,6 +471,7 @@ export class SimulationEngine {
   }
 
   private tickOnce() {
+    const chronicleBefore = this.state.chronicle.length;
     this.state.tick += 1;
     const days = this.state.tickUnit === "week" ? 7 : 1;
     this.state.date = addDays(this.state.date, days);
@@ -346,6 +483,8 @@ export class SimulationEngine {
     this.pickDecisions();
     this.resolveEvents();
     this.state.rngState = this.rng.state;
+    const major = this.state.chronicle.slice(chronicleBefore).some((entry) => entry.importance === "major");
+    if (this.state.tick % 7 === 0 || major) this.recordSnapshot(major);
   }
 
   private advanceFocuses() {

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "parse:hoi4": "node scripts/parse-hoi4.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

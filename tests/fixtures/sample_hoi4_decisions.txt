@@ -1,0 +1,50 @@
+sample_usa_category = {
+	sample_usa_rally = {
+		icon = generic_political_discourse
+		cost = 25
+		days_re_enable = 30
+
+		visible = {
+			always = yes
+		}
+
+		available = {
+			has_political_power > 25
+		}
+
+		complete_effect = {
+			add_stability = 0.05
+		}
+
+		ai_will_do = {
+			factor = 2
+		}
+	}
+
+	sample_usa_watch = {
+		icon = generic_prepare_civil_war
+		cost = 10
+		days_remove = 14
+		days_re_enable = 45
+
+		available = {
+			has_war = no
+		}
+
+		complete_effect = {
+			add_war_support = 0.05
+		}
+
+		remove_effect = {
+			add_war_support = -0.02
+		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 1.5
+				has_war = no
+			}
+		}
+	}
+}

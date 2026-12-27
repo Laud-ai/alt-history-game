@@ -20,6 +20,10 @@ interface Props {
   onPlaySelected: () => void;
   onAutoPause: (value: boolean) => void;
   onOpenSetup: () => void;
+  onSaveRun: () => void;
+  onLoadRun: (file: File) => void;
+  onQuickSave: () => void;
+  onQuickLoad: () => void;
 }
 
 export function TopBar(props: Props) {
@@ -52,6 +56,22 @@ export function TopBar(props: Props) {
       <button onClick={props.onNewSeed}>New Seed</button>
       <button onClick={props.onReset}>Reset</button>
       <button onClick={props.onOpenSetup}>Modules / Setup</button>
+      <button onClick={props.onSaveRun}>Save Run</button>
+      <label className="group">
+        Load Run
+        <input
+          aria-label="Load Run"
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) props.onLoadRun(file);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      <button onClick={props.onQuickSave}>Quick Save</button>
+      <button onClick={props.onQuickLoad}>Quick Load</button>
       <div className="sep" />
       <button className={props.playerTag === null ? "active" : ""} onClick={props.onObserver}>Observer</button>
       <button className={props.playerTag ? "active" : ""} onClick={props.onPlaySelected} disabled={!props.selectedTag}>
