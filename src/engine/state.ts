@@ -99,6 +99,45 @@ export interface WarRecord {
   startDate: string;
   deadlineDate: string;
   cause: string;
+  policy?: WarPolicy;
+}
+
+export interface WarPolicy {
+  tag: string;
+  advantage: number;
+  settlement: number;
+  earlyChance: number;
+}
+
+export interface StoryAction {
+  id: string;
+  label: string;
+  description: string;
+  stability?: number;
+  tension?: number;
+  politicalPower?: number;
+  other?: string;
+  opinion?: number;
+  joinFaction?: string;
+  leaveFaction?: boolean;
+  war?: "push" | "hold" | "terms";
+}
+
+export interface StoryChoices {
+  version: 1;
+  rngState: number;
+  nextDay: number;
+  count: number;
+  lastTemplate: string | null;
+  lastUsed: Record<string, number>;
+  current: null | {
+    eventId: string;
+    tag: string;
+    template: string;
+    day: number;
+    war?: { a: string; b: string; startDay: number };
+    actions: StoryAction[];
+  };
 }
 
 export interface ResolvedWar extends WarRecord {
@@ -114,6 +153,7 @@ export interface StoryWars {
   active: WarRecord[];
   resolved: ResolvedWar[];
   lastEndedDay: Record<string, number>;
+  reducedRate?: boolean;
 }
 
 export interface WorldState {
@@ -129,6 +169,8 @@ export interface WorldState {
   regions: Record<string, RegionState>;
   factions: Record<string, FactionState>;
   wars: WarState[];
+  /** Continuing choices available in newer story games. */
+  storyChoices?: StoryChoices;
   /** Absent in classic games and saves created before story wars. */
   storyWars?: StoryWars;
   chronicle: ChronicleEntry[];

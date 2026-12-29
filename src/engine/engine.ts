@@ -12,6 +12,7 @@ import type {
 import { addDays, compareIso } from "./dates";
 import { Mulberry32 } from "./rng";
 import { advanceStoryWars, enableStoryWars, syncStoryWars } from "./wars";
+import { advanceStoryChoices, enableStoryChoices, resolveStoryChoice } from "./storyChoices";
 import type {
   ChronicleKind,
   CountryState,
@@ -21,6 +22,7 @@ import type {
 } from "./state";
 
 export interface EngineOptions {
+  storyChoices?: boolean;
   storyWars?: boolean;
   seed?: number;
   playerTag?: string | null;
@@ -71,6 +73,7 @@ function cloneSnapshotState(state: WorldState, rngState: number): WorldState {
   return {
     ...state,
     ...(state.storyWars ? { storyWars: structuredClone(state.storyWars) } : {}),
+    ...(state.storyChoices ? { storyChoices: structuredClone(state.storyChoices) } : {}),
     rngState,
     globalFlags: state.globalFlags.slice(),
     countries,
@@ -128,6 +131,7 @@ export class SimulationEngine {
     this.rng = new Mulberry32(seed);
     this.state = this.buildInitial(options.scenario, seed, options.playerTag ?? null);
     if (options.storyWars) enableStoryWars(this.state);
+    if (options.storyChoices) enableStoryChoices(this.state);
     this.reindex();
     this.recordSnapshot(false);
   }
@@ -223,6 +227,12 @@ export class SimulationEngine {
 
   enableWarStories(): void {
     enableStoryWars(this.state);
+    this.recordSnapshot(false);
+  }
+
+  enableContinuingStory(): void {
+    enableStoryWars(this.state);
+    enableStoryChoices(this.state);
     this.recordSnapshot(false);
   }
 
@@ -461,6 +471,14 @@ export class SimulationEngine {
   }
 
   chooseEventOption(eventId: string, optionId: string): boolean {
+    if (this.state.storyChoices?.current?.eventId === eventId) {
+      const resolved = resolveStoryChoice(this.state, eventId, optionId, (kind, tag, id) => {
+        if (kind === "join" && id) this.joinFaction(tag, id);
+        else if (kind === "leave") this.leaveFaction(tag);
+      });
+      if (resolved) this.recordSnapshot(true);
+      return resolved;
+    }
     const idx = this.state.pending.findIndex((p) => p.kind === "event" && p.eventId === eventId);
     if (idx < 0) return false;
     const pending = this.state.pending[idx]!;
@@ -525,6 +543,7 @@ export class SimulationEngine {
     this.pickDecisions();
     this.resolveEvents();
     advanceStoryWars(this.state);
+    advanceStoryChoices(this.state);
     this.state.rngState = this.rng.state;
     const major = this.state.chronicle.slice(chronicleBefore).some((entry) => entry.importance === "major");
     if (this.state.tick % 7 === 0 || major) this.recordSnapshot(major);

@@ -82,6 +82,23 @@ function supporters(s: WorldState, tag: string, enemy: string): string[] {
   });
 }
 
+export function warOdds(s: WorldState, war: WarRecord, player: string): { win: number; lose: number; settlement: number } {
+  const backA = supporters(s, war.a, war.b);
+  const backB = supporters(s, war.b, war.a);
+  const weightA = 1 + Math.min(backA.length, 3) * 0.15;
+  const weightB = 1 + Math.min(backB.length, 3) * 0.15;
+  const baseA = weightA / (weightA + weightB);
+  let settlement = 0.2;
+  let win = 0.8 * (player === war.a ? baseA : 1 - baseA);
+  let lose = 1 - settlement - win;
+  if (war.policy && war.policy.tag === player) {
+    settlement = Math.max(0.05, Math.min(0.7, settlement + war.policy.settlement));
+    win = Math.max(0.05, Math.min(1 - settlement - 0.05, win + war.policy.advantage));
+    lose = 1 - settlement - win;
+  }
+  return { win, lose, settlement };
+}
+
 function resolve(s: WorldState, war: WarRecord, timedOut: boolean) {
   const w = s.storyWars!;
   const a = s.countries[war.a];
@@ -92,7 +109,9 @@ function resolve(s: WorldState, war: WarRecord, timedOut: boolean) {
   let winner: string | null = null;
   let text: string;
   const roll = random(w);
-  if (!a || !b || roll < 0.2) {
+  const policy = war.policy;
+  const odds = policy ? warOdds(s, war, policy.tag) : null;
+  if (!a || !b || roll < (odds ? odds.settlement : 0.2)) {
     text = name(s, war.a) + " and " + name(s, war.b) +
       (timedOut ? " accepted a mediated settlement after a year of war. " : " signed a compromise peace as crowds on both sides demanded an end to the fighting. ") +
       "Both governments remain in power and neither side gains control of the other.";
@@ -102,7 +121,13 @@ function resolve(s: WorldState, war: WarRecord, timedOut: boolean) {
   } else {
     const weightA = 1 + Math.min(backA.length, 3) * 0.15;
     const weightB = 1 + Math.min(backB.length, 3) * 0.15;
-    const attackerWins = random(w) < weightA / (weightA + weightB);
+    let attackerWins: boolean;
+    if (policy && odds) {
+      const playerWins = random(w) < odds.win / (odds.win + odds.lose);
+      attackerWins = playerWins ? policy.tag === war.a : policy.tag !== war.a;
+    } else {
+      attackerWins = random(w) < weightA / (weightA + weightB);
+    }
     const win = attackerWins ? a : b;
     const lose = attackerWins ? b : a;
     const backers = attackerWins ? backA : backB;
@@ -128,6 +153,15 @@ function resolve(s: WorldState, war: WarRecord, timedOut: boolean) {
   log(s, "peace", winner ?? war.a, text);
 }
 
+export function seekStoryPeace(s: WorldState, war: WarRecord): void {
+  s.wars = s.wars.filter((x) => !sameWar(x.a, x.b, war.a, war.b));
+  const text = name(s, war.a) + " and " + name(s, war.b) +
+    " signed a negotiated peace after " + name(s, war.policy?.tag ?? war.a) +
+    " offered terms. Both governments remain in power.";
+  recordEnd(s, war, null, text);
+  log(s, "peace", war.a, text);
+}
+
 export function advanceStoryWars(s: WorldState): void {
   const w = s.storyWars;
   if (!w) return;
@@ -139,15 +173,21 @@ export function advanceStoryWars(s: WorldState): void {
     const elapsed = day - war.startDay;
     const timedOut = day >= war.deadlineDay || day + unit > war.deadlineDay;
     if (timedOut) resolve(s, war, true);
-    else if (elapsed >= 90 && Math.floor(elapsed / 30) > Math.floor((elapsed - unit) / 30) && random(w) < 0.15) {
+    else if (elapsed >= 90 && Math.floor(elapsed / 30) > Math.floor((elapsed - unit) / 30) && random(w) < (war.policy?.earlyChance ?? 0.15)) {
       resolve(s, war, false);
     }
   }
 
   const previousDay = day - unit;
   const checkpoint = Math.floor(day / 60) > Math.floor(previousDay / 60);
-  if (day < 60 || !checkpoint || w.active.length >= 3) return;
-  if (w.active.length > 0 && random(w) < 0.35) return;
+  if (day < 60 || !checkpoint || w.active.length >= (w.reducedRate ? 2 : 3)) return;
+  if (w.reducedRate) {
+    const known = [...w.active, ...w.resolved];
+    const lastStart = known.reduce((last, war) => Math.max(last, war.startDay), -Infinity);
+    const since = day - lastStart;
+    if (since < 180) return;
+    if (since < 240 && random(w) < 0.5) return;
+  } else if (w.active.length > 0 && random(w) < 0.35) return;
 
   const tags = Object.keys(s.countries).sort();
   const busy = new Set(s.wars.flatMap((x) => [x.a, x.b]));

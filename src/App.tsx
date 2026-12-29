@@ -31,6 +31,7 @@ function makeEngine(
     modules,
     scenario,
     storyWars: true,
+    storyChoices: true,
   });
 }
 
@@ -252,7 +253,7 @@ export function App() {
         <WarStories
           state={state}
           readOnly={historyIndex !== null}
-          onEnable={() => { engine.enableWarStories(); bump(); }}
+          onEnable={() => { engine.enableContinuingStory(); bump(); }}
         />
         <TimelineBar
           checkpoints={engine.history}

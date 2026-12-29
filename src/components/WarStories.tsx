@@ -12,8 +12,8 @@ export function WarStories({ state, readOnly, onEnable }: {
     <section className="war-stories" aria-label="Wars and their outcomes">
       <div className="row">
         <strong>Wars and their outcomes</strong>
-        {!wars && (
-          <button onClick={onEnable} disabled={readOnly}>Enable story wars</button>
+        {!state.storyChoices && (
+          <button onClick={onEnable} disabled={readOnly}>{wars ? "Enable ongoing story" : "Enable story wars"}</button>
         )}
       </div>
       {!wars ? (
