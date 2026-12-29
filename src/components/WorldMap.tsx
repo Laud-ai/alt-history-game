@@ -17,6 +17,11 @@ interface Props {
   mode: MapMode;
   onMode: (mode: MapMode) => void;
   onSelect: (tag: string) => void;
+  /** Countries with an active backed conflict, outlined on the map. */
+  conflictTags?: string[];
+  /** Hide the built-in mode toolbar when the shell draws its own. */
+  hideToolbar?: boolean;
+  blocColors?: Record<string, string>;
 }
 
 interface Shape {
@@ -26,7 +31,7 @@ interface Shape {
   d: string;
 }
 
-export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }: Props) {
+export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect, conflictTags, hideToolbar, blocColors }: Props) {
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const [hover, setHover] = useState<{ x: number; y: number; alpha3: string | null; name: string } | null>(null);
@@ -64,9 +69,9 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }:
     if (mode === "ideology") return ideologyColor(country.ideology);
     if (mode === "factions") {
       if (!country.factionId) return "#4a5562";
-      return FACTION_COLORS[country.factionId] ?? "#c2a15a";
+      return blocColors?.[country.factionId] ?? FACTION_COLORS[country.factionId] ?? "#c2a15a";
     }
-    const atWar = state.wars.some((w) => w.a === owner || w.b === owner);
+    const atWar = state.wars.some((w) => w.a === owner || w.b === owner) || !!conflictTags?.includes(owner);
     return atWar ? "#c4513c" : "#3d5166";
   }
 
@@ -83,17 +88,18 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }:
 
   return (
     <div className="map-wrap">
-      <div className="map-toolbar">
+      {!hideToolbar && <div className="map-toolbar">
         {(["political", "ideology", "factions", "wars"] as MapMode[]).map((m) => (
           <button key={m} className={mode === m ? "active" : ""} onClick={() => onMode(m)}>
             {m === "political" ? "Political" : m === "ideology" ? "Ideology" : m === "factions" ? "Factions" : "Wars"}
           </button>
         ))}
         <button onClick={() => setView({ x: 0, y: 0, k: 1 })}>Reset View</button>
-      </div>
+      </div>}
       <svg
         className="world-map"
         viewBox="0 0 960 500"
+        preserveAspectRatio={hideToolbar ? "xMidYMid slice" : undefined}
         onWheel={onWheel}
         onPointerDown={(e) => {
           (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);
@@ -112,7 +118,7 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect }:
             const owner = ownerOf(shape.alpha3);
             const modeled = !!owner && !!state.countries[owner];
             const selected = !!owner && owner === selectedTag;
-            const atWar = !!owner && state.wars.some((w) => w.a === owner || w.b === owner);
+            const atWar = !!owner && (state.wars.some((w) => w.a === owner || w.b === owner) || !!conflictTags?.includes(owner));
             const pending = !!owner && state.pending.some((p) => p.kind === "event" && (p.tag === owner || p.tag === null));
             return (
               <path
