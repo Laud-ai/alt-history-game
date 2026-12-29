@@ -91,6 +91,31 @@ export interface PendingEventChoice {
 
 export type PendingChoice = PendingFocusChoice | PendingEventChoice;
 
+export interface WarRecord {
+  a: string;
+  b: string;
+  startDay: number;
+  deadlineDay: number;
+  startDate: string;
+  deadlineDate: string;
+  cause: string;
+}
+
+export interface ResolvedWar extends WarRecord {
+  endDay: number;
+  endDate: string;
+  winner: string | null;
+  outcome: string;
+}
+
+export interface StoryWars {
+  version: 1;
+  rngState: number;
+  active: WarRecord[];
+  resolved: ResolvedWar[];
+  lastEndedDay: Record<string, number>;
+}
+
 export interface WorldState {
   tick: number;
   date: string;
@@ -104,6 +129,8 @@ export interface WorldState {
   regions: Record<string, RegionState>;
   factions: Record<string, FactionState>;
   wars: WarState[];
+  /** Absent in classic games and saves created before story wars. */
+  storyWars?: StoryWars;
   chronicle: ChronicleEntry[];
   pending: PendingChoice[];
   firedGlobalEvents: string[];
@@ -113,5 +140,5 @@ export interface WorldState {
 export interface StepResult {
   ticksAdvanced: number;
   paused: boolean;
-  pauseReason: "player-focus" | "player-event" | null;
+  pauseReason: "player-focus" | "player-event" | "player-war" | null;
 }

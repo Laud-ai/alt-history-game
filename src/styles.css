@@ -242,7 +242,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .map-column {
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
   gap: 6px;
 }
 .timeline-bar {
@@ -265,3 +265,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   font-size: 12px;
 }
 .save-notice { font-size: 12px; }
+
+.war-stories { max-height: 150px; overflow-y: auto; padding: 8px 12px; margin-top: 0; background: var(--panel); border: 1px solid #394352; border-radius: 8px; font-size: 13px; }
+.war-stories p { margin: 4px 0 0; line-height: 1.4; }
+.war-story { margin-top: 8px; }
+.war-story strong + .muted { margin-left: 10px; }

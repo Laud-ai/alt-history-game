@@ -10,6 +10,7 @@ import { EventModal } from "./components/EventModal";
 import { FocusTreeViewer } from "./components/FocusTreeViewer";
 import { ModuleManagerModal } from "./components/ModuleManagerModal";
 import { TimelineBar } from "./components/TimelineBar";
+import { WarStories } from "./components/WarStories";
 import type { WorldState } from "./engine/state";
 import { buildRunSave, parseRunSave, type RunSave } from "./setup/saveFile";
 import type { CountryModule, ScenarioDefinition } from "./schema/types";
@@ -29,6 +30,7 @@ function makeEngine(
     autoPause,
     modules,
     scenario,
+    storyWars: true,
   });
 }
 
@@ -208,8 +210,12 @@ export function App() {
           reader.readAsText(file);
         }}
         onQuickSave={() => {
-          localStorage.setItem("alt-history-quick-save", JSON.stringify(currentSave()));
-          setSaveNotice("Quick save stored.");
+          try {
+            localStorage.setItem("alt-history-quick-save", JSON.stringify(currentSave()));
+            setSaveNotice("Quick save stored.");
+          } catch {
+            setSaveNotice("Quick save failed because browser storage is full or unavailable. Your previous quick save is unchanged. Use Save Run to download the game.");
+          }
           bump();
         }}
         onQuickLoad={() => {
@@ -242,6 +248,11 @@ export function App() {
           mode={mode}
           onMode={setMode}
           onSelect={setSelectedTag}
+        />
+        <WarStories
+          state={state}
+          readOnly={historyIndex !== null}
+          onEnable={() => { engine.enableWarStories(); bump(); }}
         />
         <TimelineBar
           checkpoints={engine.history}

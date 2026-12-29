@@ -11,6 +11,7 @@ import type {
 } from "../schema/types";
 import { addDays, compareIso } from "./dates";
 import { Mulberry32 } from "./rng";
+import { advanceStoryWars, enableStoryWars, syncStoryWars } from "./wars";
 import type {
   ChronicleKind,
   CountryState,
@@ -20,6 +21,7 @@ import type {
 } from "./state";
 
 export interface EngineOptions {
+  storyWars?: boolean;
   seed?: number;
   playerTag?: string | null;
   autoPause?: boolean;
@@ -68,6 +70,7 @@ function cloneSnapshotState(state: WorldState, rngState: number): WorldState {
   }
   return {
     ...state,
+    ...(state.storyWars ? { storyWars: structuredClone(state.storyWars) } : {}),
     rngState,
     globalFlags: state.globalFlags.slice(),
     countries,
@@ -124,6 +127,7 @@ export class SimulationEngine {
     const seed = options.seed ?? 1;
     this.rng = new Mulberry32(seed);
     this.state = this.buildInitial(options.scenario, seed, options.playerTag ?? null);
+    if (options.storyWars) enableStoryWars(this.state);
     this.reindex();
     this.recordSnapshot(false);
   }
@@ -217,6 +221,11 @@ export class SimulationEngine {
     }
   }
 
+  enableWarStories(): void {
+    enableStoryWars(this.state);
+    this.recordSnapshot(false);
+  }
+
   snapshot(): WorldState {
     const snap = clone(this.state);
     snap.rngState = this.rng.state;
@@ -232,16 +241,36 @@ export class SimulationEngine {
   }
 
   exportSave(): SaveFile {
+    const current = this.snapshot();
     return {
       kind: "alt-history-save",
       version: 1,
-      state: this.snapshot(),
-      history: this.history.map((snap) => ({
-        tick: snap.tick,
-        date: snap.date,
-        major: snap.major,
-        state: this.materialize(snap),
-      })),
+      state: current,
+      history: this.history.map((snap) => {
+        const chronicle = snap.state.chronicle.length > 0
+          ? snap.state.chronicle
+          : this.chronicleArchive.slice(0, snap.chronicleLength ?? 0);
+        const compact = cloneSnapshotState(snap.state, snap.state.rngState);
+        let share = chronicle.length <= current.chronicle.length;
+        if (share) {
+          for (let i = 0; i < chronicle.length; i++) {
+            const x = chronicle[i]!;
+            const y = current.chronicle[i]!;
+            if (x.tick !== y.tick || x.date !== y.date || x.kind !== y.kind || x.tag !== y.tag || x.text !== y.text || x.importance !== y.importance) {
+              share = false;
+              break;
+            }
+          }
+        }
+        if (!share) compact.chronicle = clone(chronicle);
+        return {
+          tick: snap.tick,
+          date: snap.date,
+          major: snap.major,
+          state: compact,
+          ...(share ? { chronicleLength: chronicle.length } : {}),
+        };
+      }),
     };
   }
 
@@ -455,8 +484,21 @@ export class SimulationEngine {
       if (this.isPaused()) {
         return { ticksAdvanced: advanced, paused: true, pauseReason: this.pauseReason() };
       }
+      const chronicleBefore = this.state.chronicle.length;
       this.tickOnce();
       advanced++;
+      if (this.autoPause && this.state.storyWars && this.state.playerTag && !this.isPaused()) {
+        const player = this.state.playerTag;
+        const warChange = this.state.chronicle.slice(chronicleBefore).some((entry) => {
+          if (entry.kind !== "war" && entry.kind !== "peace") return false;
+          const wars = this.state.storyWars!;
+          return [...wars.active, ...wars.resolved].some((w) =>
+            (w.a === player || w.b === player) &&
+            ((entry.kind === "war" && entry.text === w.cause) ||
+             (entry.kind === "peace" && "outcome" in w && entry.text === w.outcome)));
+        });
+        if (warChange) return { ticksAdvanced: advanced, paused: true, pauseReason: "player-war" };
+      }
       if (this.isPaused()) {
         return { ticksAdvanced: advanced, paused: true, pauseReason: this.pauseReason() };
       }
@@ -482,6 +524,7 @@ export class SimulationEngine {
     this.advanceDecisions();
     this.pickDecisions();
     this.resolveEvents();
+    advanceStoryWars(this.state);
     this.state.rngState = this.rng.state;
     const major = this.state.chronicle.slice(chronicleBefore).some((entry) => entry.importance === "major");
     if (this.state.tick % 7 === 0 || major) this.recordSnapshot(major);
@@ -885,7 +928,9 @@ export class SimulationEngine {
       if (self === other) return;
       if (!this.state.wars.some((w) => warKey(w.a, w.b) === warKey(self, other))) {
         this.state.wars.push({ a: self, b: other });
-        this.log("war", self, self + " declares war on " + other);
+        syncStoryWars(this.state);
+        const story = this.state.storyWars?.active.find((w) => warKey(w.a, w.b) === warKey(self, other));
+        this.log("war", self, story ? story.cause : self + " declares war on " + other);
       }
       return;
     }
@@ -894,7 +939,10 @@ export class SimulationEngine {
       const other = effect.makePeace.target;
       const before = this.state.wars.length;
       this.state.wars = this.state.wars.filter((w) => warKey(w.a, w.b) !== warKey(self, other));
-      if (this.state.wars.length !== before) this.log("peace", self, self + " makes peace with " + other);
+      if (this.state.wars.length !== before) {
+        if (this.state.storyWars) syncStoryWars(this.state);
+        else this.log("peace", self, self + " makes peace with " + other);
+      }
       return;
     }
     if ("setOpinion" in effect) {
