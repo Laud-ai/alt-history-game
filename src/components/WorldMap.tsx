@@ -163,7 +163,25 @@ export function WorldMap({ engine, state, selectedTag, mode, onMode, onSelect, c
           if (hideToolbar && !e.isPrimary) return;
           (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);
           const target = (e.target as Element).closest("path[data-alpha3]");
-          drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, alpha3: target?.getAttribute("data-alpha3") ?? null, moved: false };
+          let alpha3 = target?.getAttribute("data-alpha3") ?? null;
+          // Small countries are only a few pixels wide on a phone.
+          const directOwner = ownerOf(alpha3);
+          if (hideToolbar && e.pointerType === "touch" && !(directOwner && state.countries[directOwner])) {
+            search: for (const radius of [4, 8, 12]) {
+              for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI) / 6;
+                const hit = document.elementFromPoint(e.clientX + Math.cos(angle) * radius, e.clientY + Math.sin(angle) * radius);
+                if (!hit || !e.currentTarget.contains(hit)) continue;
+                const nearby = hit.closest("path[data-alpha3]")?.getAttribute("data-alpha3") ?? null;
+                const owner = ownerOf(nearby);
+                if (owner && state.countries[owner]) {
+                  alpha3 = nearby;
+                  break search;
+                }
+              }
+            }
+          }
+          drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, alpha3, moved: false };
         }}
         onPointerMove={(e) => {
           const d = drag.current;

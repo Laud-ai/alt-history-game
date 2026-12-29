@@ -56,9 +56,38 @@ const RESULT_WORDS: Record<string, string> = {
   local: "left the local winner to govern on its own",
 };
 
-export function ConflictView({ state, conflict, storyText }: { state: WorldState; conflict: BackedConflict; storyText?: string }) {
+function FactionList({ state, conflict }: { state: WorldState; conflict: BackedConflict }) {
   const entrants = conflict.resolution?.draw?.entrants ?? entrantsOf(conflict);
   const total = entrants.reduce((n, e) => n + e.weight, 0);
+  return (
+    <>
+      {conflict.factions.map((f) => {
+        const mine = entrants.filter((e) => e.factionId === f.id);
+        const weight = mine.reduce((n, e) => n + e.weight, 0);
+        const backers = conflict.backers.filter((b) => b.factionId === f.id);
+        const won = conflict.resolution?.winnerFaction === f.id;
+        return (
+          <div key={f.id} className={"vn-faction" + (won ? " winner" : "")}>
+            <div className="vn-faction-head">
+              <strong><i className="vn-swatch" style={{ background: FAMILY_INFO[f.family].color }} />{f.name}{won ? " (winner)" : ""}</strong>
+              <span>{pct(weight, total)}% chance</span>
+            </div>
+            <div className="muted">{ideologyLabel(f.ideology)}, {FAMILY_INFO[f.family].label.toLowerCase()}. Local support {f.localSupport}.</div>
+            <div className="vn-odds"><span style={{ width: pct(weight, total) + "%", background: FAMILY_INFO[f.family].color }} /></div>
+            {backers.length === 0 && <div className="vn-backer muted">No foreign backer. It relies on its own supporters.</div>}
+            {backers.map((b) => (
+              <div key={b.tag} className="vn-backer">
+                <strong>{countryName(state, b.tag)}</strong> backs it with weight {b.weight}{b.reinforced ? ", reinforced" : ""}. <span className="muted">{b.reason}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+export function ConflictView({ state, conflict, storyText }: { state: WorldState; conflict: BackedConflict; storyText?: string }) {
   const r = conflict.resolution;
   const days = state.tick - conflict.startDay;
   return (
@@ -102,56 +131,10 @@ export function ConflictView({ state, conflict, storyText }: { state: WorldState
       {r ? (
         <details className="vn-war-details">
           <summary>Factions and their backers</summary>
-      {conflict.factions.map((f) => {
-        const mine = entrants.filter((e) => e.factionId === f.id);
-        const weight = mine.reduce((n, e) => n + e.weight, 0);
-        const backers = conflict.backers.filter((b) => b.factionId === f.id);
-        const won = r?.winnerFaction === f.id;
-        return (
-          <div key={f.id} className={"vn-faction" + (won ? " winner" : "")}>
-            <div className="vn-faction-head">
-              <strong><i className="vn-swatch" style={{ background: FAMILY_INFO[f.family].color }} />{f.name}{won ? " (winner)" : ""}</strong>
-              <span>{pct(weight, total)}% chance</span>
-            </div>
-            <div className="muted">{ideologyLabel(f.ideology)}, {FAMILY_INFO[f.family].label.toLowerCase()}. Local support {f.localSupport}.</div>
-            <div className="vn-odds"><span style={{ width: pct(weight, total) + "%", background: FAMILY_INFO[f.family].color }} /></div>
-            {backers.length === 0 && <div className="vn-backer muted">No foreign backer. It relies on its own supporters.</div>}
-            {backers.map((b) => (
-              <div key={b.tag} className="vn-backer">
-                <strong>{countryName(state, b.tag)}</strong> backs it with weight {b.weight}{b.reinforced ? ", reinforced" : ""}. <span className="muted">{b.reason}</span>
-              </div>
-            ))}
-          </div>
-        );
-      })}
-
+          <FactionList state={state} conflict={conflict} />
         </details>
       ) : (
-        <>
-      {conflict.factions.map((f) => {
-        const mine = entrants.filter((e) => e.factionId === f.id);
-        const weight = mine.reduce((n, e) => n + e.weight, 0);
-        const backers = conflict.backers.filter((b) => b.factionId === f.id);
-        const won = conflict.resolution?.winnerFaction === f.id;
-        return (
-          <div key={f.id} className={"vn-faction" + (won ? " winner" : "")}>
-            <div className="vn-faction-head">
-              <strong><i className="vn-swatch" style={{ background: FAMILY_INFO[f.family].color }} />{f.name}{won ? " (winner)" : ""}</strong>
-              <span>{pct(weight, total)}% chance</span>
-            </div>
-            <div className="muted">{ideologyLabel(f.ideology)}, {FAMILY_INFO[f.family].label.toLowerCase()}. Local support {f.localSupport}.</div>
-            <div className="vn-odds"><span style={{ width: pct(weight, total) + "%", background: FAMILY_INFO[f.family].color }} /></div>
-            {backers.length === 0 && <div className="vn-backer muted">No foreign backer. It relies on its own supporters.</div>}
-            {backers.map((b) => (
-              <div key={b.tag} className="vn-backer">
-                <strong>{countryName(state, b.tag)}</strong> backs it with weight {b.weight}{b.reinforced ? ", reinforced" : ""}. <span className="muted">{b.reason}</span>
-              </div>
-            ))}
-          </div>
-        );
-      })}
-
-        </>
+        <FactionList state={state} conflict={conflict} />
       )}
       {conflict.abstained.length > 0 && (
         <div className="muted">Stayed out: {conflict.abstained.map((t) => countryName(state, t)).join(", ")}.</div>

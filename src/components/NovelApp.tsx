@@ -81,6 +81,7 @@ export function App() {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [saveNotice, setSaveNotice] = useState("");
   const [drawer, setDrawer] = useState<Drawer | null>(null);
+  const [drawerStory, setDrawerStory] = useState<{ key: string } | null>(null);
   const [openConflict, setOpenConflict] = useState<string | null>(null);
   const [newsSeen, setNewsSeen] = useState(0);
   const [newsOpen, setNewsOpen] = useState(false);
@@ -167,6 +168,10 @@ export function App() {
     setQuietNews([]);
     setNewsOpen(false);
     setOpenConflict(null);
+    const loadedPending = next.snapshot().pending[0];
+    setDrawerStory(drawer === "setup" && loadedPending ? {
+      key: loadedPending.kind === "event" ? "event:" + loadedPending.eventId : "focus:" + loadedPending.tag + ":" + loadedPending.options.join(","),
+    } : null);
     setSaveNotice("Loaded the saved game from " + save.state.date + ".");
     bump();
   }
@@ -293,8 +298,21 @@ export function App() {
   const selected = selectedTag ? state.countries[selectedTag] : undefined;
   const playerCountry = player ? state.countries[player] : undefined;
 
+  const storyKey = pending && !readOnly
+    ? pending.kind === "event" ? "event:" + pending.eventId : "focus:" + pending.tag + ":" + pending.options.join(",")
+    : shownConflict ? "conflict:" + shownConflict.id : null;
+  const drawerFront = !!drawer && !!drawerStory && drawerStory.key === storyKey;
+
+  useEffect(() => {
+    if (!drawer || (drawerStory && drawerStory.key !== storyKey)) {
+      if (drawerStory) setDrawerStory(null);
+    }
+  }, [drawer, storyKey, drawerStory]);
+
   function toggleDrawer(id: Drawer) {
-    setDrawer((d) => (d === id ? null : id));
+    const closing = drawer === id && (!storyKey || drawerFront || !window.matchMedia("(max-width: 700px)").matches);
+    setDrawer(closing ? null : id);
+    setDrawerStory(!closing && storyKey && pending && !readOnly ? { key: storyKey } : null);
     setOpenConflict(null);
   }
 
@@ -315,7 +333,7 @@ export function App() {
   const decisionsBadge = player && !readOnly ? (vn ? novelDecisions(state).filter((d) => d.available).length : 0) : 0;
 
   return (
-    <div className={"vn-root" + (started ? " started" : "") + (drawer ? " has-drawer" : "") + (pending || shownConflict ? " has-story" : "") + (readOnly ? " replaying" : "")}
+    <div className={"vn-root" + (started ? " started" : "") + (drawer ? " has-drawer" : "") + (drawerFront ? " drawer-front" : "") + (pending || shownConflict ? " has-story" : "") + (readOnly ? " replaying" : "")}
       style={{ "--vn-time-bottom": timeBottom + "px" } as CSSProperties}>
       <div className="vn-map">
         <WorldMap
@@ -526,7 +544,7 @@ export function App() {
 
       {started && shownConflict && !pending && (
         <div className="vn-story" role="dialog" aria-label="Conflict">
-          <div className="row" style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+          <div className="row vn-conflict-head" style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
             <h2 style={{ margin: 0 }}>{countryName(state, shownConflict.tag)}</h2>
             <button onClick={() => setOpenConflict(null)}>Close</button>
           </div>
