@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { SimulationEngine } from "../engine/engine";
 import type { ChronicleFilter } from "../engine/chronicle";
 import { world2025Modules, world2025Scenario } from "../data/world2025";
@@ -85,6 +85,10 @@ export function App() {
   const [newsSeen, setNewsSeen] = useState(0);
   const [newsOpen, setNewsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLDivElement>(null);
+  const [timeBottom, setTimeBottom] = useState(140);
+  const [newsTiming, setNewsTiming] = useState<{ activeId: number | null; since: number; nextDay: number }>({ activeId: null, since: 0, nextDay: 0 });
+  const [quietNews, setQuietNews] = useState<number[]>([]);
 
   const engine = engineRef.current;
   const state = engine.snapshot();
@@ -110,6 +114,10 @@ export function App() {
     setSeedDraft(String(nextSeed));
     setPlaying(false);
     setNewsSeen(0);
+    setNewsTiming({ activeId: null, since: 0, nextDay: 0 });
+    setQuietNews([]);
+    setNewsOpen(false);
+    setSaveNotice("");
     setOpenConflict(null);
     bump();
   }
@@ -120,8 +128,10 @@ export function App() {
     const link = document.createElement("a");
     link.href = url;
     link.download = "alt-history-run-" + save.state.date + ".json";
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function currentSave(): RunSave {
@@ -153,6 +163,9 @@ export function App() {
     setPlaying(false);
     setStarted(true);
     setNewsSeen(next.state.visualNovel?.news.at(-1)?.id ?? 0);
+    setNewsTiming({ activeId: null, since: 0, nextDay: 0 });
+    setQuietNews([]);
+    setNewsOpen(false);
     setOpenConflict(null);
     setSaveNotice("Loaded the saved game from " + save.state.date + ".");
     bump();
@@ -203,6 +216,11 @@ export function App() {
     liveRef.current = null;
     setHistoryIndex(null);
     setPlaying(false);
+    setNewsSeen(engineRef.current.state.visualNovel?.news.at(-1)?.id ?? 0);
+    setNewsTiming({ activeId: null, since: 0, nextDay: 0 });
+    setQuietNews([]);
+    setNewsOpen(false);
+    setOpenConflict(null);
     setSaveNotice("Started a new branch from " + engineRef.current.state.date + ".");
     bump();
   }
@@ -216,9 +234,53 @@ export function App() {
     ? [...engine.modules.values()].flatMap((m) => m.events).find((e) => e.id === pendingEvent.eventId)
     : undefined;
 
-  const latestNews = vn?.news.length ? vn.news[vn.news.length - 1] : undefined;
-  const unseenNews = vn ? vn.news.filter((n) => n.id > newsSeen) : [];
-  const showNews = !!latestNews && unseenNews.length > 0 && !pending && started;
+  const day = state.tick * (state.tickUnit === "week" ? 7 : 1);
+  const unseenNews = vn ? vn.news.filter((n) => n.id > newsSeen && !quietNews.includes(n.id)) : [];
+  const latestNews = unseenNews.find((n) => n.id === newsTiming.activeId) ?? unseenNews.at(-1);
+  const showNews = !!latestNews && newsTiming.activeId !== null && unseenNews.length > 0 && !pending && started && !readOnly;
+
+  useLayoutEffect(() => {
+    const el = timeRef.current;
+    if (!el) return;
+    const update = () => setTimeBottom(Math.ceil(el.offsetTop + el.offsetHeight));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [started]);
+
+  useEffect(() => {
+    if (!started || readOnly || pending || !vn) return;
+    if (newsTiming.activeId !== null) {
+      if (unseenNews.length === 0) {
+        setNewsTiming({ activeId: null, since: 0, nextDay: newsTiming.nextDay });
+      } else if (!newsOpen && day - newsTiming.since >= 21) {
+        setNewsSeen(vn.news.at(-1)?.id ?? newsSeen);
+        setNewsTiming({ activeId: null, since: 0, nextDay: Math.max(newsTiming.nextDay, newsTiming.since + 45) });
+      }
+      return;
+    }
+    if (unseenNews.length > 0 && day >= newsTiming.nextDay) {
+      setNewsTiming({ activeId: unseenNews.at(-1)!.id, since: day, nextDay: day + 45 });
+    }
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!started || setupOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, select, textarea, [contenteditable=true]")) return;
+      if (e.key === "Escape") {
+        if (openConflict) setOpenConflict(null);
+        else setDrawer(null);
+      } else if (e.code === "Space" && !target?.closest("button, [role=button]") && !readOnly) {
+        e.preventDefault();
+        if (!engineRef.current.isPaused()) setPlaying((p) => !p);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, setupOpen, openConflict, readOnly]);
 
   const conflicts = vn?.conflicts ?? [];
   const active = vn ? activeConflicts(state) : [];
@@ -233,6 +295,13 @@ export function App() {
 
   function toggleDrawer(id: Drawer) {
     setDrawer((d) => (d === id ? null : id));
+    setOpenConflict(null);
+  }
+
+  function dismissNews() {
+    setNewsSeen(vn?.news.at(-1)?.id ?? newsSeen);
+    setNewsOpen(false);
+    setNewsTiming({ activeId: null, since: 0, nextDay: Math.max(newsTiming.nextDay, newsTiming.since + 45) });
   }
 
   function startGame() {
@@ -246,7 +315,8 @@ export function App() {
   const decisionsBadge = player && !readOnly ? (vn ? novelDecisions(state).filter((d) => d.available).length : 0) : 0;
 
   return (
-    <div className="vn-root">
+    <div className={"vn-root" + (started ? " started" : "") + (drawer ? " has-drawer" : "") + (pending || shownConflict ? " has-story" : "") + (readOnly ? " replaying" : "")}
+      style={{ "--vn-time-bottom": timeBottom + "px" } as CSSProperties}>
       <div className="vn-map">
         <WorldMap
           engine={engine}
@@ -287,11 +357,13 @@ export function App() {
       )}
 
       {started && (
-        <div className="vn-time">
-          <div className="vn-date">{state.date}</div>
-          <div className="vn-role">{player ? "Playing as " + countryName(state, player) : "Observer"}</div>
+        <div className="vn-time" ref={timeRef}>
+          <div className="vn-time-head">
+            <div className="vn-role">{player ? countryName(state, player) : "Observer"}</div>
+            <div className="vn-date">{state.date}</div>
+          </div>
           <div className="vn-time-row">
-            <button className="primary" disabled={readOnly} onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>{playing ? "Pause" : "Play"}</button>
+            <button className="primary" disabled={readOnly || (!playing && !!pending && autoPause)} title="Space pauses or resumes time" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>{playing ? "Pause" : "Play"}</button>
             {(["1x", "2x", "5x", "max"] as Speed[]).map((s) => (
               <button key={s} className={speed === s ? "active" : ""} onClick={() => setSpeed(s)}>{s === "max" ? "Max" : s}</button>
             ))}
@@ -325,7 +397,7 @@ export function App() {
             <h2>{drawer === "setup" ? "Setup and saves" : DRAWERS.find((d) => d.id === drawer)?.label}</h2>
             <button onClick={() => setDrawer(null)} aria-label="Close menu">Close</button>
           </div>
-          <div className="vn-drawer-body">
+          <div className="vn-drawer-body" key={drawer}>
             {drawer === "country" && (
               selected ? (
                 <CountryDetails state={state} tag={selected.tag} engine={engine} onPick={(t) => setSelectedTag(t)}
@@ -418,8 +490,8 @@ export function App() {
 
                 <h3>Your role</h3>
                 <div className="vn-actions">
-                  <button className={player === null ? "active" : ""} onClick={() => { engine.setPlayerTag(null); bump(); }}>Watch as observer</button>
-                  <button disabled={!selectedTag || selectedTag === player} onClick={() => { if (selectedTag) { engine.setPlayerTag(selectedTag); bump(); } }}>
+                  <button className={player === null ? "active" : ""} disabled={readOnly} onClick={() => { engine.setPlayerTag(null); bump(); }}>Watch as observer</button>
+                  <button disabled={readOnly || !selectedTag || selectedTag === player} onClick={() => { if (selectedTag) { engine.setPlayerTag(selectedTag); bump(); } }}>
                     Play as {selectedTag ? countryName(state, selectedTag) : "selected country"}
                   </button>
                 </div>
@@ -465,16 +537,23 @@ export function App() {
       {started && vn?.final && !pending && !shownConflict && drawer === "wars" && null}
 
       {started && pendingEvent && !readOnly && (
-        <div className="vn-story" role="dialog" aria-label={pendingEvent.title}>
+        <div className="vn-story" key={pendingEvent.eventId} role="dialog" aria-label={pendingEvent.title}>
           <div className="vn-kind">{novelPrompt ? promptKindWords(novelPrompt.kind) : (pendingEvent.tag ? "Event" : "World news")}</div>
           <h2>{pendingEvent.title}</h2>
           <p>{pendingEvent.description}</p>
-          {promptConflict && <ConflictView state={state} conflict={promptConflict} />}
+          {promptConflict && <ConflictView state={state} conflict={promptConflict} storyText={pendingEvent.description} />}
           {novelPrompt?.kind === "final" && vn?.final && <FinalView state={state} />}
           {pendingEvent.options.map((option) => {
             const full = eventDef?.options.find((o) => o.id === option.id);
             return (
-              <button key={option.id} className="option" onClick={() => { engine.chooseEventOption(pendingEvent.eventId, option.id); bump(); }}>
+              <button key={option.id} className="option" onClick={() => {
+                if (vn && novelPrompt?.conflictId) {
+                  const duplicates = vn.news.filter((n) => n.id > newsSeen && n.conflictId === novelPrompt.conflictId && n.date === state.date).map((n) => n.id);
+                  if (duplicates.length) setQuietNews((q) => [...q.slice(-40), ...duplicates]);
+                }
+                engine.chooseEventOption(pendingEvent.eventId, option.id);
+                bump();
+              }}>
                 {option.label}
                 {(option.tooltip || full) && <small>{option.tooltip ?? ""}</small>}
               </button>
@@ -503,13 +582,25 @@ export function App() {
         <div className="vn-news" role="status" aria-label="News">
           <div className="vn-kind">News, {latestNews.date}{unseenNews.length > 1 ? ", " + unseenNews.length + " new" : ""}</div>
           <h3>{latestNews.title}</h3>
-          {newsOpen && <p>{latestNews.text}</p>}
+          {newsOpen && (
+            <div className="vn-news-list">
+              {[...unseenNews].reverse().map((n) => (
+                <article key={n.id}>
+                  {n.id !== latestNews.id && <strong>{n.title}</strong>}
+                  <p>{n.text}</p>
+                  {unseenNews.length > 1 && n.conflictId && conflicts.some((c) => c.id === n.conflictId) && (
+                    <button onClick={() => setOpenConflict(n.conflictId!)}>See the conflict</button>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
           <div className="vn-news-actions">
-            {latestNews.conflictId && conflicts.some((c) => c.id === latestNews.conflictId) && (
-              <button onClick={() => { setOpenConflict(latestNews.conflictId!); }}>See the conflict</button>
+            {latestNews.conflictId && (unseenNews.length === 1 || !newsOpen) && conflicts.some((c) => c.id === latestNews.conflictId) && (
+              <button onClick={() => setOpenConflict(latestNews.conflictId!)}>See the conflict</button>
             )}
             <button onClick={() => setNewsOpen((o) => !o)}>{newsOpen ? "Less" : "Read"}</button>
-            <button onClick={() => { setNewsSeen(latestNews.id); setNewsOpen(false); }}>Dismiss</button>
+            <button onClick={dismissNews}>Dismiss</button>
           </div>
         </div>
       )}
@@ -519,7 +610,7 @@ export function App() {
           <div className="vn-opening-card">
             <h1>The Great Fracture</h1>
             <p>
-              It is {state.date.slice(0, 4)}. Across the world, governments choose their paths, and rival ideals compete for followers.
+              It is {scenarioRef.current.startDate.slice(0, 4)}. Across the world, governments choose their paths, and rival ideals compete for followers.
               When a country breaks apart, local movements rise, and foreign powers with a stake in the region decide whom to back.
               The winner reunites the country, shaped by those who helped it. As tension grows, nations gather into blocs, until the largest rivals face a final contest.
             </p>
@@ -534,7 +625,7 @@ export function App() {
             </div>
             <div className="vn-actions">
               <label>Seed <input aria-label="Seed" value={seedDraft} onChange={(e) => setSeedDraft(e.target.value)} style={{ width: 80 }} /></label>
-              <button className="primary" onClick={startGame}>Start</button>
+              <button className="primary vn-start" onClick={startGame}>{openingChoice ? "Start as " + countryName(state, openingChoice) : "Start"}</button>
               <button onClick={() => fileRef.current?.click()}>Load saved game</button>
               <input ref={fileRef} aria-label="Load saved game" type="file" accept="application/json,.json" style={{ display: "none" }}
                 onChange={(e) => {
@@ -624,7 +715,7 @@ function CountryDetails({ state, tag, engine, onPick, onPlay, onObserve, readOnl
         <>
           <h3>Foreign influence in {AREAS[area!] ?? "this region"}</h3>
           {bases.slice(0, 8).map(([t, b]) => (
-            <div className="vn-list-row" key={t}><button className="tag-link" onClick={() => onPick(t)}>{countryName(state, t)}</button><span title={b.reason}>{b.value}</span></div>
+            <div className="vn-list-row" key={t}><button className="tag-link" onClick={() => onPick(t)}>{countryName(state, t)}</button><span className="vn-influence">{b.reason} ({b.value})</span></div>
           ))}
         </>
       )}
@@ -763,7 +854,7 @@ function WarsDrawer({ state, onOpen }: { state: WorldState; onOpen: (id: string)
       <h3>Ongoing conflicts</h3>
       {active.length === 0 && <p className="muted">No conflict is under way.</p>}
       {active.map((c) => (
-        <div className="vn-card active-war" key={c.id} onClick={() => onOpen(c.id)} role="button" tabIndex={0}>
+        <div className="vn-card active-war" key={c.id} onClick={() => onOpen(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(c.id); } }} role="button" tabIndex={0}>
           <strong>{countryName(state, c.tag)}</strong> <span className="muted">{c.kind === "collapse" ? "civil war" : "regional crisis"}, day {state.tick - c.startDay}</span>
           <div className="muted">{c.factions.map((f) => f.name).join(", ")}</div>
           <div>{c.backers.length ? "Backers: " + c.backers.map((b) => countryName(state, b.tag)).join(", ") : "No foreign backers yet."}</div>
@@ -772,7 +863,7 @@ function WarsDrawer({ state, onOpen }: { state: WorldState; onOpen: (id: string)
       <h3>Settled conflicts</h3>
       {resolved.length === 0 && <p className="muted">None yet.</p>}
       {resolved.slice(0, 20).map((c) => (
-        <div className="vn-card active-war" key={c.id} onClick={() => onOpen(c.id)} role="button" tabIndex={0}>
+        <div className="vn-card active-war" key={c.id} onClick={() => onOpen(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(c.id); } }} role="button" tabIndex={0}>
           <strong>{countryName(state, c.tag)}</strong> <span className="muted">ended {c.resolution!.endDate}</span>
           <div>{c.resolution!.winnerName} won{c.resolution!.backer ? ", backed by " + countryName(state, c.resolution!.backer) : ""}.</div>
         </div>

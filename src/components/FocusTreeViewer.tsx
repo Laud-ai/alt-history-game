@@ -139,7 +139,7 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
             const p = pos(focus);
             const status = statusOf(focus);
             const active = country.activeFocus?.id === focus.id;
-            const duration = Math.max(1, focus.durationTicks);
+            const duration = Math.max(1, engine.state.visualNovel ? engine.focusDuration(focus) : focus.durationTicks);
             const progress = active && country.activeFocus ? 1 - country.activeFocus.remaining / duration : status === "Completed" || status === "Bypassed" ? 1 : 0;
             return (
               <g key={focus.id} className="focus-node" transform={"translate(" + p.x + " " + p.y + ")"} onClick={() => setSelectedId(focus.id)}>
@@ -150,7 +150,7 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
                   <div className="focus-title">{focus.name}</div>
                 </foreignObject>
                 <text x={14} y={66} fill={STATUS_COLOR[status]} fontSize={11}>{status}</text>
-                <text x={118} y={66} fill="#93a4b8" fontSize={11}>{focus.durationTicks} ticks</text>
+                <text x={118} y={66} fill="#93a4b8" fontSize={11}>{engine.state.visualNovel ? engine.focusDuration(focus) * (engine.state.tickUnit === "week" ? 7 : 1) : focus.durationTicks} {engine.state.visualNovel ? "days" : "ticks"}</text>
                 <rect x={14} y={78} width={NODE_W - 28} height={6} rx={3} fill="#0c1218" />
                 <rect x={14} y={78} width={(NODE_W - 28) * Math.max(0, Math.min(1, progress))} height={6} rx={3} fill="#d7b56d" />
               </g>
@@ -165,7 +165,7 @@ export function FocusTreeViewer({ engine, tag, country, playerMode, onStart, onE
             <span style={{ color: STATUS_COLOR[selectedStatus] }}>{selectedStatus}</span>
           </div>
           <p>{selected.description}</p>
-          <div className="muted">Prerequisites: {selected.prereqs.length === 0 ? "None" : selected.prereqs.map((g) => g.join(" or ")).join(" and ")}</div>
+          <div className="muted">Prerequisites: {selected.prereqs.length === 0 ? "None" : selected.prereqs.map((g) => g.map((id) => engine.state.visualNovel ? (focuses.find((f) => f.id === id)?.name ?? id) : id).join(" or ")).join(" and ")}</div>
           <div>Effects:</div>
           <ul>{summarizeEffects(selected.effects).map((line) => <li key={line}>{line}</li>)}</ul>
           {playerMode && selectedStatus === "Available" && !country.activeFocus && (
