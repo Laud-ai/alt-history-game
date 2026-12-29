@@ -1,6 +1,7 @@
 import type { CountryModule, ScenarioDefinition } from "../schema/types";
 import { validateCountryModule, validateScenario } from "../schema/validate";
-import type { SaveFile, WorldSnapshot } from "../engine/engine";
+import type { SaveFile } from "../engine/engine";
+import type { EncodedSnapshot } from "../engine/historyCodec";
 import type { WorldState } from "../engine/state";
 
 export interface RunSave {
@@ -9,7 +10,7 @@ export interface RunSave {
   scenario: ScenarioDefinition;
   modules: CountryModule[];
   state: WorldState;
-  history: WorldSnapshot[];
+  history: EncodedSnapshot[];
 }
 
 export function buildRunSave(

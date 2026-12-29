@@ -133,12 +133,67 @@ function independent(s: WorldState, tag: string): boolean {
   return s.visualNovel?.dependencies[tag]?.type !== "annexed";
 }
 
+/** A power base is real when it reaches this strength. */
+export const REAL_POWER_BASE = 3;
+const INFLUENCE_CAP = 12;
+
+/**
+ * A country may back a war when it holds a real power base in that area.
+ * Countries of the area itself keep a regional stake from a smaller base.
+ */
+export function hasPowerBase(s: WorldState, backer: string, area: string): boolean {
+  const v = s.visualNovel;
+  const base = v?.areas[area]?.[backer];
+  if (!v || !base) return false;
+  const regional = (v.countryAreas[backer] ?? "other") === area;
+  return base.value >= (regional ? 2 : REAL_POWER_BASE);
+}
+
 export function eligibleBackers(s: WorldState, tag: string): string[] {
   const v = s.visualNovel;
   if (!v) return [];
   const area = v.countryAreas[tag] ?? "other";
   return Object.keys(v.areas[area] ?? {}).sort().filter((b) =>
-    b !== tag && !!s.countries[b] && (v.areas[area]![b]!.value > 0) && independent(s, b));
+    b !== tag && !!s.countries[b] && hasPowerBase(s, b, area) && independent(s, b));
+}
+
+/** Historical presence a power base slowly returns to. */
+function rootedOf(s: WorldState, area: string, tag: string, base: { value: number; rooted?: number }): number {
+  if (base.rooted !== undefined) return base.rooted;
+  const initial = (worldData.bases as Record<string, Record<string, (string | number)[]>>)[area]?.[tag];
+  if (initial && s.countries[tag]) return Number(initial[0]);
+  const v = s.visualNovel!;
+  if ((v.countryAreas[tag] ?? "other") === area) return v.lightweight.includes(tag) ? 2 : 3;
+  return 0;
+}
+
+function changeBase(s: WorldState, area: string, tag: string, delta: number, reason: string): void {
+  const v = s.visualNovel!;
+  v.areas[area] ??= {};
+  const base = v.areas[area]![tag];
+  if (base) {
+    base.rooted ??= rootedOf(s, area, tag, base);
+    base.value = Math.max(0, Math.min(INFLUENCE_CAP, base.value + delta));
+  } else if (delta > 0) {
+    v.areas[area]![tag] = { value: Math.min(INFLUENCE_CAP, delta), reason, rooted: 0 };
+  }
+}
+
+/**
+ * Every half year, influence drifts back toward its historical level: gains won by
+ * diplomacy or victory fade, and a power base damaged by defeat slowly recovers.
+ */
+function driftInfluence(s: WorldState): void {
+  const v = s.visualNovel!;
+  for (const [area, bases] of Object.entries(v.areas)) {
+    for (const tag of Object.keys(bases).sort()) {
+      const base = bases[tag]!;
+      base.rooted ??= rootedOf(s, area, tag, base);
+      if (base.value > base.rooted) base.value -= 1;
+      else if (base.value < base.rooted) base.value += 1;
+      if (base.value <= 0 && base.rooted <= 0) delete bases[tag];
+    }
+  }
 }
 
 export function enableVisualNovel(s: WorldState): void {
@@ -212,7 +267,7 @@ export function enableVisualNovel(s: WorldState): void {
   for (const [area, bases] of Object.entries(worldData.bases)) {
     v.areas[area] = {};
     for (const [tag, base] of Object.entries(bases as Record<string, (string | number)[]>)) {
-      if (s.countries[tag]) v.areas[area]![tag] = { value: Number(base[0]), reason: String(base[1]) };
+      if (s.countries[tag]) v.areas[area]![tag] = { value: Number(base[0]), reason: String(base[1]), rooted: Number(base[0]) };
     }
   }
   for (const tag of Object.keys(s.countries).sort()) {
@@ -221,8 +276,8 @@ export function enableVisualNovel(s: WorldState): void {
     if (!v.areas[area]![tag]) {
       const light = v.lightweight.includes(tag);
       v.areas[area]![tag] = area === "other"
-        ? { value: 2, reason: "Shared interests in a custom scenario" }
-        : { value: light ? 2 : 3, reason: "Neighboring country in " + (AREAS[area] ?? "the region") };
+        ? { value: 2, reason: "Shared interests in a custom scenario", rooted: 2 }
+        : { value: light ? 2 : 3, reason: "Neighboring country in " + (AREAS[area] ?? "the region"), rooted: light ? 2 : 3 };
     }
   }
 
@@ -258,7 +313,12 @@ function leaveBloc(s: WorldState, tag: string) {
   if (f) {
     f.memberTags = f.memberTags.filter((m) => m !== tag);
     if (f.leaderTag === tag && f.memberTags.length) {
-      const next = [...f.memberTags].sort((a, b) => power(s, b) - power(s, a) || a.localeCompare(b))[0]!;
+      // Prefer the strongest member whose politics match the bloc's character.
+      const v0 = s.visualNovel!;
+      const want = v0.blocs[f.id]?.family;
+      const fitting = f.memberTags.filter((m) => s.countries[m] && want && familyOf(s.countries[m]!.ideology) === want);
+      const pool = fitting.length ? fitting : f.memberTags;
+      const next = [...pool].sort((a, b) => power(s, b) - power(s, a) || a.localeCompare(b))[0]!;
       f.leaderTag = next;
       const v = s.visualNovel!;
       if (v.blocs[f.id]) v.blocs[f.id]!.family = familyOf(s.countries[next]!.ideology);
@@ -602,10 +662,7 @@ function expandInfluence(s: WorldState, tag: string, preferredArea?: string, amo
     const lacking = candidates.filter((a) => !(v.areas[a]?.[tag]));
     area = weighted(v, lacking.length ? lacking : candidates, () => 1) ?? home;
   }
-  v.areas[area] ??= {};
-  const old = v.areas[area]![tag];
-  if (old) old.value = Math.min(12, old.value + amount);
-  else v.areas[area]![tag] = { value: amount, reason: "Influence gained through earlier successes and diplomacy" };
+  changeBase(s, area, tag, amount, "Influence gained through earlier successes and diplomacy");
   return area;
 }
 
@@ -670,31 +727,127 @@ function blocFor(s: WorldState, tag: string): string | null {
   if (!c) return null;
   if (c.factionId && s.factions[c.factionId]) return c.factionId;
   const fam = familyOf(c.ideology);
-  let id = FAMILY_INFO[fam].blocId;
-  let name = FAMILY_INFO[fam].bloc;
-  if (fam === "democratic" && (c.ideology === "atlantic_green" || c.ideology === "green_technocracy")) {
-    id = "atlantic_green";
-    name = "Atlantic Green Bloc";
+  const green = c.ideology === "atlantic_green" || c.ideology === "green_technocracy" || c.ideology === "eco_socialism";
+  const fits = (id: string) => {
+    const f = s.factions[id];
+    if (!f) return true;
+    if (!f.memberTags.length) return true;
+    const leader = s.countries[f.leaderTag];
+    return !!leader && familyOf(leader.ideology) === fam;
+  };
+  // Use an existing bloc of the same political family before founding a new one.
+  const sameFamily = Object.values(s.factions)
+    .filter((f) => f.memberTags.length > 0 && s.countries[f.leaderTag] && familyOf(s.countries[f.leaderTag]!.ideology) === fam)
+    .sort((a, b) => b.memberTags.length - a.memberTags.length || a.id.localeCompare(b.id))[0];
+  let id: string;
+  if (green && s.factions.atlantic_green && fits("atlantic_green")) id = "atlantic_green";
+  else if (fits(FAMILY_INFO[fam].blocId)) id = FAMILY_INFO[fam].blocId;
+  else if (sameFamily) id = sameFamily.id;
+  else {
+    id = FAMILY_INFO[fam].blocId;
+    let n = 2;
+    while (s.factions[id]) id = FAMILY_INFO[fam].blocId + "_" + n++;
   }
-  if (c.ideology === "eco_socialism" && s.factions.atlantic_green) {
-    id = "atlantic_green";
-    name = s.factions.atlantic_green.name;
-  }
-  const existing = s.factions[id];
-  if (existing && existing.memberTags.length) {
-    const leader = s.countries[existing.leaderTag];
-    if (leader && !compatible(fam, familyOf(leader.ideology))) {
-      id = id + "_" + (v.sequence + 1);
-      name = name + " of " + c.name;
-    }
-  }
-  if (!s.factions[id]) s.factions[id] = { id, name, leaderTag: tag, memberTags: [] };
-  if (!s.factions[id]!.memberTags.length) {
-    s.factions[id]!.leaderTag = tag;
-    s.factions[id]!.name = name;
-  }
-  v.blocs[id] ??= { family: fam, color: FAMILY_INFO[fam].color };
+  if (!s.factions[id]) s.factions[id] = { id, name: blocNameFor(s, id, fam, tag), leaderTag: tag, memberTags: [] };
+  if (!s.factions[id]!.memberTags.length) s.factions[id]!.leaderTag = tag;
+  v.blocs[id] = { family: fam, color: id === "atlantic_green" ? "#2f9e6b" : FAMILY_INFO[fam].color };
   return id;
+}
+
+const AUTHORED_BLOCS: Record<string, { name: string; family: Family }> = {
+  atlantic_green: { name: "Atlantic Green Bloc", family: "democratic" },
+  revivalist_axis: { name: "Revivalist Axis", family: "nationalist" },
+  red_international: { name: "Red International", family: "revolutionary" },
+  kleptocratic_axis: { name: "Kleptocratic Axis", family: "extractive" },
+  new_burgundy: { name: "New Burgundy Alliance", family: "neutral" },
+};
+
+function blocNameFor(s: WorldState, id: string, fam: Family, leaderTag: string): string {
+  const authored = AUTHORED_BLOCS[id];
+  if (authored && authored.family === fam) return authored.name;
+  if (id === "atlantic_green" && fam === "democratic") return "Atlantic Green Bloc";
+  const base = FAMILY_INFO[fam].bloc;
+  // A second bloc of the same family is named after its leading country.
+  const clash = Object.values(s.factions).some((f) => f.id !== id && f.memberTags.length > 0 && f.name === base);
+  return clash ? nm(s, leaderTag) + "-led " + base : base;
+}
+
+/**
+ * Keep every bloc's character and name in line with its members. A leader whose
+ * politics no longer match the bloc hands leadership to a member who shares them,
+ * and a bloc is named for the politics its members actually share.
+ */
+function refreshBlocs(s: WorldState): void {
+  const v = s.visualNovel!;
+  for (const f of Object.values(s.factions).sort((a, b) => a.id.localeCompare(b.id))) {
+    const members = f.memberTags.filter((m) => s.countries[m]);
+    if (!members.length) continue;
+    if (!members.includes(f.leaderTag)) f.leaderTag = members[0]!;
+    const counts = new Map<Family, number>();
+    for (const m of members) {
+      const fam = familyOf(s.countries[m]!.ideology);
+      counts.set(fam, (counts.get(fam) ?? 0) + 1);
+    }
+    const leaderFam = familyOf(s.countries[f.leaderTag]!.ideology);
+    const stored = v.blocs[f.id]?.family;
+    let fam: Family = stored && stored !== "custom" ? stored : leaderFam;
+    if (!counts.has(fam)) fam = leaderFam;
+    if (leaderFam !== fam && counts.has(fam)) {
+      const next = members.filter((m) => familyOf(s.countries[m]!.ideology) === fam)
+        .sort((a, b) => power(s, b) - power(s, a) || a.localeCompare(b))[0]!;
+      f.leaderTag = next;
+    } else if (leaderFam !== fam) {
+      fam = leaderFam;
+    }
+    const color = f.id === "atlantic_green" && fam === "democratic" ? "#2f9e6b" : FAMILY_INFO[fam].color;
+    v.blocs[f.id] = { family: fam, color };
+  }
+  for (const f of Object.values(s.factions).sort((a, b) => a.id.localeCompare(b.id))) {
+    if (!f.memberTags.length) continue;
+    const fam = v.blocs[f.id]?.family;
+    if (!fam || fam === "custom") continue;
+    f.name = blocNameFor(s, f.id, fam, f.leaderTag);
+  }
+  bindSubjects(s);
+  dissolveLoneBlocs(s);
+  for (const f of Object.values(s.factions)) {
+    const info = v.blocs[f.id];
+    if (!info) continue;
+    const subjects = f.memberTags.filter((m) => isAnnexed(s, m)).sort();
+    if (subjects.length) info.subjects = subjects;
+    else delete info.subjects;
+  }
+}
+
+function isAnnexed(s: WorldState, tag: string): boolean {
+  return s.visualNovel?.dependencies[tag]?.type === "annexed";
+}
+
+/** An annexed country belongs to its overlord's bloc, as a subject rather than a voluntary member. */
+function bindSubjects(s: WorldState): void {
+  const v = s.visualNovel!;
+  for (const tag of Object.keys(v.dependencies).sort()) {
+    const dep = v.dependencies[tag]!;
+    if (dep.type !== "annexed" || !s.countries[tag]) continue;
+    const overlord = s.countries[dep.overlord];
+    if (!overlord) continue;
+    const want = overlord.factionId && s.factions[overlord.factionId] ? overlord.factionId : null;
+    const c = s.countries[tag]!;
+    if ((c.factionId ?? null) === want) continue;
+    if (c.factionId) leaveBloc(s, tag);
+    if (want) joinBloc(s, tag, want);
+  }
+}
+
+/** A bloc needs at least two voluntary members. Otherwise its members go their own way. */
+function dissolveLoneBlocs(s: WorldState): void {
+  for (const f of Object.values(s.factions).sort((a, b) => a.id.localeCompare(b.id))) {
+    const members = f.memberTags.filter((m) => s.countries[m]);
+    if (!members.length) continue;
+    const voluntary = members.filter((m) => !isAnnexed(s, m));
+    if (voluntary.length >= 2) continue;
+    for (const m of members) leaveBloc(s, m);
+  }
 }
 
 export function resolveNovelConflict(s: WorldState, id: string, compromise = false): void {
@@ -765,14 +918,12 @@ export function resolveNovelConflict(s: WorldState, id: string, compromise = fal
       }
     }
     const area = v.areas[conflict.area]!;
-    const old = area[b.tag];
-    if (old) {
-      old.value = Math.min(12, old.value + 2);
-      if (!old.reason.includes("previous victory")) old.reason += "; previous victory";
-    }
+    changeBase(s, conflict.area, b.tag, 2, "Influence gained by supporting victory in " + c.name);
+    if (area[b.tag] && !area[b.tag]!.reason.includes("previous victory")) area[b.tag]!.reason += "; previous victory";
+    // Victory can open a foothold next door, but only in one neighboring area and only a modest one.
     const neighbors = (worldData.adjacent as Record<string, string[]>)[conflict.area] ?? [];
     const spread = neighbors.find((a) => v.areas[a] && !v.areas[a]![b.tag]);
-    if (spread) v.areas[spread]![b.tag] = { value: 2, reason: "Influence spread after supporting victory in " + c.name };
+    if (spread) v.areas[spread]![b.tag] = { value: 2, reason: "Influence spread after supporting victory in " + c.name, rooted: 0 };
 
     // Other backers of the same victorious faction also improve relations.
     for (const ally of conflict.backers) {
@@ -807,11 +958,15 @@ export function resolveNovelConflict(s: WorldState, id: string, compromise = fal
     if (leaderCountry && leaderCountry.tag !== c.tag && !compatible(familyOf(c.ideology), familyOf(leaderCountry.ideology))) leaveBloc(s, c.tag);
   }
 
+  // Backers whose faction lost the war lose part of their standing in the area.
+  for (const loser of conflict.backers) {
+    if (loser.factionId !== faction.id) changeBase(s, conflict.area, loser.tag, -2, "");
+  }
+
   // A victorious lightweight country becomes able to project influence nearby.
   if (v.lightweight.includes(c.tag) && independent(s, c.tag)) {
     const home = v.areas[conflict.area]!;
-    home[c.tag] ??= { value: 2, reason: "Regional standing after reunification" };
-    home[c.tag]!.value = Math.min(12, home[c.tag]!.value + 1);
+    changeBase(s, conflict.area, c.tag, home[c.tag] ? 1 : 2, "Regional standing after reunification");
   }
 
   const duration = day - conflict.startDay;
@@ -955,10 +1110,14 @@ function reviewBlocs(s: WorldState) {
     const current = c.factionId ? s.factions[c.factionId] : undefined;
     if (current) {
       const leader = s.countries[current.leaderTag];
-      const since = day - (v.blocJoined[tag] ?? day);
+      const since = day - (v.blocJoined[tag] ?? v.enabledDay);
       if (!leader) { leaveBloc(s, tag); continue; }
       if (leader.tag === tag) continue;
-      const incompatible = !compatible(fam, familyOf(leader.ideology));
+      const blocFam = v.blocs[current.id]?.family;
+      const tied = dep?.overlord === leader.tag || dep?.overlord === current.leaderTag;
+      const incompatible = blocFam && blocFam !== "custom"
+        ? fam !== blocFam && !(tied && compatible(fam, blocFam))
+        : !compatible(fam, familyOf(leader.ideology));
       const hostile = (c.opinions[leader.tag] ?? 0) <= -30;
       if ((incompatible || hostile) && since >= 90) {
         const reason = incompatible
@@ -980,8 +1139,10 @@ function reviewBlocs(s: WorldState) {
 
     const candidates = Object.values(s.factions).filter((f) => {
       const leader = s.countries[f.leaderTag];
-      return f.memberTags.length > 0 && !!leader && leader.tag !== tag &&
-        compatible(fam, familyOf(leader.ideology)) && (c.opinions[leader.tag] ?? 0) > -20;
+      if (!(f.memberTags.length > 0 && !!leader && leader.tag !== tag && (c.opinions[leader.tag] ?? 0) > -20)) return false;
+      const blocFam = v.blocs[f.id]?.family ?? familyOf(leader.ideology);
+      // A bloc is named for the politics its members share, so a voluntary member must share that character.
+      return blocFam === fam;
     });
     const chosen = weighted(v, candidates, (f) => {
       const leader = s.countries[f.leaderTag]!;
@@ -1344,7 +1505,7 @@ function addBacker(s: WorldState, conflict: BackedConflict, tag: string, faction
   const v = s.visualNovel!;
   if (conflict.resolution || !conflict.factions.some((f) => f.id === factionId)) return false;
   const base = v.areas[conflict.area]?.[tag];
-  if (!base || base.value <= 0 || tag === conflict.tag) return false;
+  if (!base || !hasPowerBase(s, tag, conflict.area) || tag === conflict.tag) return false;
   conflict.backers = conflict.backers.filter((b) => b.tag !== tag);
   conflict.abstained = conflict.abstained.filter((t) => t !== tag);
   const b: Backer = { tag, factionId, weight: backerWeight(s, conflict, tag, factionId), reason: base.reason };
@@ -1529,7 +1690,7 @@ export function novelDecisions(s: WorldState): NovelDecision[] {
   else {
     const partner = Object.values(s.factions)
       .filter((f) => f.memberTags.length && f.leaderTag !== tag && s.countries[f.leaderTag] &&
-        compatible(familyOf(c.ideology), familyOf(s.countries[f.leaderTag]!.ideology)))
+        familyOf(c.ideology) === (v.blocs[f.id]?.family ?? familyOf(s.countries[f.leaderTag]!.ideology)))
       .sort((a, b) => b.memberTags.length - a.memberTags.length)[0];
     if (partner) add("join:" + partner.id, "Join " + partner.name, "Enter this bloc, whose leading government shares compatible aims.", 5);
   }
@@ -1652,6 +1813,7 @@ export function advanceVisualNovel(s: WorldState): void {
   const crossed = (period: number) => Math.floor(day / period) > Math.floor((day - unit) / period);
 
   trackIdeologies(s);
+  if (crossed(180)) driftInfluence(s);
   if (crossed(30)) {
     if (v.phase !== "after") tension(v, v.phase === "final" ? 0.3 : 0.65);
     else tension(v, 0.1);
@@ -1673,6 +1835,7 @@ export function advanceVisualNovel(s: WorldState): void {
   followUps(s);
   scheduleConflict(s);
   if (crossed(120)) reviewBlocs(s);
+  refreshBlocs(s);
   advancePhases(s);
   playerStory(s);
 
@@ -1689,6 +1852,8 @@ export function convertDeclaredWar(s: WorldState, attacker: string, target: stri
   if (!v) return;
   const area = v.countryAreas[target] ?? "other";
   v.areas[area] ??= {};
-  if (!v.areas[area]![attacker]) v.areas[area]![attacker] = { value: 3, reason: "Intervention declared by " + nm(s, attacker) };
+  if (!hasPowerBase(s, attacker, area)) {
+    changeBase(s, area, attacker, Math.max(0, REAL_POWER_BASE - (v.areas[area]![attacker]?.value ?? 0)), "Intervention declared by " + nm(s, attacker));
+  }
   startConflict(s, target, "crisis", nm(s, attacker) + " intervened in " + nm(s, target) + ", turning an internal dispute into an open war.");
 }

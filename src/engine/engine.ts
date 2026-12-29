@@ -11,6 +11,7 @@ import type {
 } from "../schema/types";
 import { addDays, compareIso } from "./dates";
 import { Mulberry32 } from "./rng";
+import { decodeHistory, encodeHistory, type EncodedSnapshot } from "./historyCodec";
 import { advanceStoryWars, enableStoryWars, syncStoryWars } from "./wars";
 import { advanceStoryChoices, enableStoryChoices, resolveStoryChoice } from "./storyChoices";
 import {
@@ -113,7 +114,8 @@ export interface SaveFile {
   kind: "alt-history-save";
   version: 1;
   state: WorldState;
-  history: WorldSnapshot[];
+  /** Full snapshots, or delta-encoded snapshots in saves exported by newer versions. */
+  history: EncodedSnapshot[];
 }
 
 export class SimulationEngine {
@@ -279,11 +281,7 @@ export class SimulationEngine {
 
   exportSave(): SaveFile {
     const current = this.snapshot();
-    return {
-      kind: "alt-history-save",
-      version: 1,
-      state: current,
-      history: this.history.map((snap) => {
+    const history: WorldSnapshot[] = this.history.map((snap) => {
         const chronicle = snap.state.chronicle.length > 0
           ? snap.state.chronicle
           : this.chronicleArchive.slice(0, snap.chronicleLength ?? 0);
@@ -307,7 +305,12 @@ export class SimulationEngine {
           state: compact,
           ...(share ? { chronicleLength: chronicle.length } : {}),
         };
-      }),
+      });
+    return {
+      kind: "alt-history-save",
+      version: 1,
+      state: current,
+      history: encodeHistory(history),
     };
   }
 
@@ -328,7 +331,7 @@ export class SimulationEngine {
   loadSave(save: SaveFile) {
     this.restore(save.state);
     this.chronicleArchive = this.state.chronicle;
-    this.history = clone(save.history ?? []);
+    this.history = decodeHistory(save.history);
     if (this.history.length === 0) this.recordSnapshot(false);
   }
 

@@ -6,6 +6,8 @@ export type ResolutionType = "annexation" | "puppet" | "elections" | "revolution
 export interface PowerBase {
   value: number;
   reason: string;
+  /** Historical level this base drifts back toward. Absent in earlier visual novel saves. */
+  rooted?: number;
 }
 
 export interface CivilFaction {
@@ -133,7 +135,7 @@ export interface VisualNovelState {
   queuedCollapses: { tag: string; cause: string }[];
   lastConflict: Record<string, number>;
   dependencies: Record<string, Dependency>;
-  blocs: Record<string, { family: Family | "custom"; color: string }>;
+  blocs: Record<string, { family: Family | "custom"; color: string; subjects?: string[] }>;
   blocJoined: Record<string, number>;
   blocChanges: number;
   extraFocuses: Record<string, FocusNode[]>;
