@@ -13,6 +13,10 @@ import { addDays, compareIso } from "./dates";
 import { Mulberry32 } from "./rng";
 import { advanceStoryWars, enableStoryWars, syncStoryWars } from "./wars";
 import { advanceStoryChoices, enableStoryChoices, resolveStoryChoice } from "./storyChoices";
+import {
+  advanceVisualNovel, clearNovelPrompts, convertDeclaredWar, createChapter, enableVisualNovel,
+  onNovelFocusComplete, resolveNovelPrompt, scaledFocusDuration, takeNovelDecision,
+} from "./visualNovel";
 import type {
   ChronicleKind,
   CountryState,
@@ -22,6 +26,7 @@ import type {
 } from "./state";
 
 export interface EngineOptions {
+  visualNovel?: boolean;
   storyChoices?: boolean;
   storyWars?: boolean;
   seed?: number;
@@ -74,6 +79,7 @@ function cloneSnapshotState(state: WorldState, rngState: number): WorldState {
     ...state,
     ...(state.storyWars ? { storyWars: structuredClone(state.storyWars) } : {}),
     ...(state.storyChoices ? { storyChoices: structuredClone(state.storyChoices) } : {}),
+    ...(state.visualNovel ? { visualNovel: structuredClone(state.visualNovel) } : {}),
     rngState,
     globalFlags: state.globalFlags.slice(),
     countries,
@@ -132,6 +138,7 @@ export class SimulationEngine {
     this.state = this.buildInitial(options.scenario, seed, options.playerTag ?? null);
     if (options.storyWars) enableStoryWars(this.state);
     if (options.storyChoices) enableStoryChoices(this.state);
+    if (options.visualNovel) enableVisualNovel(this.state);
     this.reindex();
     this.recordSnapshot(false);
   }
@@ -234,6 +241,26 @@ export class SimulationEngine {
     enableStoryWars(this.state);
     enableStoryChoices(this.state);
     this.recordSnapshot(false);
+  }
+
+  enableVisualNovel(): void {
+    enableVisualNovel(this.state);
+    this.recordSnapshot(false);
+  }
+
+  takeNovelDecision(id: string): boolean {
+    const done = takeNovelDecision(this.state, id);
+    if (done) this.recordSnapshot(true);
+    return done;
+  }
+
+  private findFocus(tag: string, id: string): FocusNode | undefined {
+    return this.focusIndex.get(id) ?? this.state.visualNovel?.extraFocuses[tag]?.find((f) => f.id === id);
+  }
+
+  focusDuration(focus: FocusNode): number {
+    if (focus.id.startsWith("vn_")) return focus.durationTicks;
+    return scaledFocusDuration(this.state, focus.durationTicks);
   }
 
   snapshot(): WorldState {
@@ -370,6 +397,8 @@ export class SimulationEngine {
         out.push(focus);
       }
     }
+    const extra = this.state.visualNovel?.extraFocuses[tag];
+    if (extra) out.push(...extra);
     return out;
   }
 
@@ -431,6 +460,7 @@ export class SimulationEngine {
   }
 
   setPlayerTag(tag: string | null) {
+    if (this.state.visualNovel && this.state.playerTag !== tag) clearNovelPrompts(this.state, tag);
     this.state.playerTag = tag;
     if (tag === null) this.state.pending = this.state.pending.filter((p) => p.kind !== "focus");
   }
@@ -471,6 +501,11 @@ export class SimulationEngine {
   }
 
   chooseEventOption(eventId: string, optionId: string): boolean {
+    if (this.state.visualNovel && eventId.startsWith("vn:")) {
+      const resolved = resolveNovelPrompt(this.state, eventId, optionId);
+      if (resolved) this.recordSnapshot(true);
+      return resolved;
+    }
     if (this.state.storyChoices?.current?.eventId === eventId) {
       const resolved = resolveStoryChoice(this.state, eventId, optionId, (kind, tag, id) => {
         if (kind === "join" && id) this.joinFaction(tag, id);
@@ -542,8 +577,11 @@ export class SimulationEngine {
     this.advanceDecisions();
     this.pickDecisions();
     this.resolveEvents();
-    advanceStoryWars(this.state);
-    advanceStoryChoices(this.state);
+    if (this.state.visualNovel) advanceVisualNovel(this.state);
+    else {
+      advanceStoryWars(this.state);
+      advanceStoryChoices(this.state);
+    }
     this.state.rngState = this.rng.state;
     const major = this.state.chronicle.slice(chronicleBefore).some((entry) => entry.importance === "major");
     if (this.state.tick % 7 === 0 || major) this.recordSnapshot(major);
@@ -554,7 +592,7 @@ export class SimulationEngine {
     for (const tag of sortedTags(this.state.countries)) {
       const country = this.state.countries[tag]!;
       if (!country.activeFocus) continue;
-      const focus = this.focusIndex.get(country.activeFocus.id);
+      const focus = this.findFocus(tag, country.activeFocus.id);
       if (!focus) {
         country.activeFocus = null;
         continue;
@@ -573,7 +611,19 @@ export class SimulationEngine {
     for (const tag of sortedTags(this.state.countries)) {
       const country = this.state.countries[tag]!;
       if (country.activeFocus) continue;
-      const options = this.availableFocuses(tag);
+      let options = this.availableFocuses(tag);
+      if (this.state.visualNovel) {
+        if (options.length === 0) {
+          createChapter(this.state, tag);
+          options = this.availableFocuses(tag);
+        }
+        const chapter = options.filter((f) => f.id.startsWith("vn_"));
+        if (chapter.length) options = chapter;
+        if (options.length === 1 && this.state.playerTag === tag) {
+          this.startFocus(tag, options[0]!);
+          continue;
+        }
+      }
       // Instant bypass of an available focus that is not yet active.
       const bypassable = options.filter((f) => f.bypass && this.evalCondition(f.bypass, tag));
       if (bypassable.length > 0) {
@@ -600,7 +650,7 @@ export class SimulationEngine {
       this.completeFocus(tag, focus, false);
       return;
     }
-    country.activeFocus = { id: focus.id, remaining: focus.durationTicks };
+    country.activeFocus = { id: focus.id, remaining: this.state.visualNovel ? this.focusDuration(focus) : focus.durationTicks };
   }
 
   private completeFocus(tag: string, focus: FocusNode, bypassed: boolean) {
@@ -610,6 +660,7 @@ export class SimulationEngine {
     if (!country.completedFocuses.includes(focus.id)) country.completedFocuses.push(focus.id);
     if (bypassed && !country.bypassedFocuses.includes(focus.id)) country.bypassedFocuses.push(focus.id);
     this.applyEffects(focus.effects, tag);
+    if (this.state.visualNovel) onNovelFocusComplete(this.state, tag, focus);
     this.log("focus", tag, (bypassed ? "Bypassed focus: " : "Completed focus: ") + focus.name, "major");
   }
 
@@ -660,6 +711,17 @@ export class SimulationEngine {
     const picks: { tag: string; decision: Decision }[] = [];
     for (const tag of sortedTags(this.state.countries)) {
       if (this.state.playerTag === tag) continue;
+      if (this.state.visualNovel) {
+        const v = this.state.visualNovel;
+        const day = this.state.tick * (this.state.tickUnit === "week" ? 7 : 1);
+        const key = tag + ":ai_decision";
+        if (v.cooldowns[key] === undefined) {
+          v.cooldowns[key] = day + 60 + (tag.charCodeAt(0) + tag.charCodeAt(tag.length - 1)) % 60;
+          continue;
+        }
+        if (day < v.cooldowns[key]!) continue;
+        v.cooldowns[key] = day + 120;
+      }
       const options = this.availableDecisions(tag).filter((d) => this.weightOf(d.aiWeight, tag) > 0);
       if (options.length === 0) continue;
       const picked = this.rng.pickWeighted(options, (d) => this.weightOf(d.aiWeight, tag));
@@ -688,11 +750,12 @@ export class SimulationEngine {
       country.vars[decision.costVar] = (country.vars[decision.costVar] ?? 0) - decision.cost;
     }
     this.applyEffects(decision.effects, tag);
+    const scale = this.state.visualNovel ? 6 : 1;
     if (decision.cooldownTicks && decision.cooldownTicks > 0) {
-      country.decisionCooldowns[decision.id] = decision.cooldownTicks;
+      country.decisionCooldowns[decision.id] = decision.cooldownTicks * scale;
     }
     if (decision.durationTicks && decision.durationTicks > 0) {
-      country.activeDecisions.push({ id: decision.id, remaining: decision.durationTicks });
+      country.activeDecisions.push({ id: decision.id, remaining: decision.durationTicks * scale });
     }
     this.log("decision", tag, "Decision taken: " + decision.name);
   }
@@ -727,7 +790,7 @@ export class SimulationEngine {
 
     if (event.isTriggeredOnly) return triggerOk && !wasArmed;
     if (!triggerOk) return false;
-    const mtth = event.mtthTicks ?? 1;
+    const mtth = (event.mtthTicks ?? 1) * (this.state.visualNovel ? 6 : 1);
     if (mtth <= 0) return true;
     return this.rng.next() < 1 / mtth;
   }
@@ -945,6 +1008,10 @@ export class SimulationEngine {
       const self = effect.declareWar.tag ?? tag;
       const other = effect.declareWar.target;
       if (self === other) return;
+      if (this.state.visualNovel) {
+        convertDeclaredWar(this.state, self, other);
+        return;
+      }
       if (!this.state.wars.some((w) => warKey(w.a, w.b) === warKey(self, other))) {
         this.state.wars.push({ a: self, b: other });
         syncStoryWars(this.state);

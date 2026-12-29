@@ -1,0 +1,358 @@
+{
+  "areas": {
+    "west_europe": "Western Europe",
+    "east_europe": "Eastern Europe and Eurasia",
+    "north_america": "North America",
+    "latin_america": "Latin America",
+    "west_africa": "West Africa and the Sahel",
+    "southern_africa": "Southern Africa",
+    "horn_africa": "Horn of Africa and the Nile",
+    "east_asia": "East Asia"
+  },
+  "adjacent": {
+    "west_europe": [
+      "east_europe",
+      "west_africa",
+      "north_america"
+    ],
+    "east_europe": [
+      "west_europe",
+      "east_asia",
+      "horn_africa"
+    ],
+    "north_america": [
+      "latin_america",
+      "west_europe",
+      "east_asia"
+    ],
+    "latin_america": [
+      "north_america",
+      "west_africa"
+    ],
+    "west_africa": [
+      "southern_africa",
+      "horn_africa",
+      "west_europe",
+      "latin_america"
+    ],
+    "southern_africa": [
+      "west_africa",
+      "horn_africa"
+    ],
+    "horn_africa": [
+      "southern_africa",
+      "west_africa",
+      "east_europe"
+    ],
+    "east_asia": [
+      "east_europe",
+      "north_america"
+    ]
+  },
+  "countryAreas": {
+    "USA": "north_america",
+    "CHN": "east_asia",
+    "DEU": "west_europe",
+    "RUS": "east_europe",
+    "FRA": "west_europe",
+    "PRT": "west_europe",
+    "POL": "east_europe",
+    "ITA": "west_europe",
+    "BEL": "west_europe",
+    "MEX": "north_america",
+    "GBR": "west_europe",
+    "BRA": "latin_america",
+    "MOZ": "southern_africa",
+    "GNB": "west_africa",
+    "MLI": "west_africa",
+    "ETH": "horn_africa",
+    "SDN": "horn_africa",
+    "KOR": "east_asia",
+    "AUT": "west_europe",
+    "VEN": "latin_america"
+  },
+  "added": [
+    {
+      "tag": "MOZ",
+      "name": "Mozambique",
+      "color": "#b98b55",
+      "ideology": "party_state",
+      "crisis": "Disputes over gas revenues and a long-running northern insurgency have split the security forces."
+    },
+    {
+      "tag": "GNB",
+      "name": "Guinea-Bissau",
+      "color": "#6f9d78",
+      "ideology": "liberal_democracy",
+      "crisis": "A disputed transfer of power has set the army, the civilian government and island councils against one another."
+    },
+    {
+      "tag": "MLI",
+      "name": "Mali",
+      "color": "#c2a15d",
+      "ideology": "emergency_junta",
+      "crisis": "The ruling officers have lost control of the northern roads, and rival councils now collect taxes in separate cities."
+    },
+    {
+      "tag": "ETH",
+      "name": "Ethiopia",
+      "color": "#8eaa62",
+      "ideology": "authoritarian_nationalism",
+      "crisis": "Regional governments have recalled their soldiers after the federal parliament failed to agree on a new constitution."
+    },
+    {
+      "tag": "SDN",
+      "name": "Sudan",
+      "color": "#a87862",
+      "ideology": "emergency_junta",
+      "crisis": "Rival military commands have rejected another ceasefire, while civilian resistance committees demand a government of their own."
+    },
+    {
+      "tag": "KOR",
+      "name": "South Korea",
+      "color": "#6e92bd",
+      "ideology": "liberal_democracy",
+      "crisis": "A confrontation between the presidency and the legislature has brought mass protests and divided the armed services."
+    },
+    {
+      "tag": "AUT",
+      "name": "Austria",
+      "color": "#b88d9d",
+      "ideology": "liberal_democracy",
+      "crisis": "Several provinces have suspended payments to Vienna after the collapse of the governing coalition."
+    },
+    {
+      "tag": "VEN",
+      "name": "Venezuela",
+      "color": "#c68d68",
+      "ideology": "neo_maoism",
+      "crisis": "An oil strike and a disputed election have divided the country between the capital, the provinces and the oil unions."
+    }
+  ],
+  "bases": {
+    "west_africa": {
+      "FRA": [
+        5,
+        "Former colonial ties and ongoing trade"
+      ],
+      "PRT": [
+        5,
+        "Shared language and historical ties to Guinea-Bissau"
+      ],
+      "USA": [
+        3,
+        "Maritime trade and development programs"
+      ],
+      "CHN": [
+        4,
+        "Infrastructure and resource investment"
+      ],
+      "RUS": [
+        3,
+        "Security partnerships in the Sahel"
+      ],
+      "BRA": [
+        3,
+        "Atlantic and Lusophone ties"
+      ],
+      "DEU": [
+        2,
+        "Development and energy agreements"
+      ]
+    },
+    "southern_africa": {
+      "PRT": [
+        5,
+        "Shared language and former colonial ties"
+      ],
+      "BRA": [
+        4,
+        "Lusophone ties and agricultural trade"
+      ],
+      "CHN": [
+        5,
+        "Ports, railways and resource investment"
+      ],
+      "USA": [
+        4,
+        "Energy investment and aid"
+      ],
+      "FRA": [
+        3,
+        "Energy projects in the Indian Ocean"
+      ],
+      "ITA": [
+        2,
+        "Energy and trade agreements"
+      ]
+    },
+    "horn_africa": {
+      "CHN": [
+        4,
+        "Trade routes and infrastructure"
+      ],
+      "USA": [
+        3,
+        "Red Sea interests and aid"
+      ],
+      "RUS": [
+        3,
+        "Security and trade partnerships"
+      ],
+      "ITA": [
+        3,
+        "Historical ties and Mediterranean trade"
+      ],
+      "GBR": [
+        3,
+        "Historical ties and Red Sea shipping"
+      ],
+      "FRA": [
+        2,
+        "Red Sea shipping interests"
+      ]
+    },
+    "west_europe": {
+      "DEU": [
+        4,
+        "Economic and political weight in Europe"
+      ],
+      "FRA": [
+        4,
+        "European security ties"
+      ],
+      "GBR": [
+        3,
+        "Historical and trade ties"
+      ],
+      "USA": [
+        4,
+        "Atlantic security partnership"
+      ],
+      "BEL": [
+        2,
+        "European institutions"
+      ],
+      "ITA": [
+        3,
+        "Mediterranean and European ties"
+      ],
+      "PRT": [
+        2,
+        "European and Atlantic ties"
+      ],
+      "RUS": [
+        2,
+        "Energy and political influence"
+      ]
+    },
+    "east_europe": {
+      "RUS": [
+        5,
+        "Historical ties and energy networks"
+      ],
+      "POL": [
+        4,
+        "Regional security ties"
+      ],
+      "DEU": [
+        4,
+        "Trade and European ties"
+      ],
+      "USA": [
+        3,
+        "Atlantic security partnership"
+      ],
+      "CHN": [
+        2,
+        "Trade and railway connections"
+      ]
+    },
+    "north_america": {
+      "USA": [
+        6,
+        "Dominant regional economy"
+      ],
+      "MEX": [
+        4,
+        "Shared border, migration and trade"
+      ],
+      "GBR": [
+        2,
+        "Historical and trade ties"
+      ],
+      "CHN": [
+        2,
+        "Trade and investment"
+      ]
+    },
+    "latin_america": {
+      "USA": [
+        5,
+        "Longstanding economic and political influence"
+      ],
+      "BRA": [
+        5,
+        "Regional economic leadership"
+      ],
+      "MEX": [
+        4,
+        "Diplomatic and cultural ties"
+      ],
+      "CHN": [
+        4,
+        "Trade and infrastructure investment"
+      ],
+      "PRT": [
+        2,
+        "Historical and language ties"
+      ],
+      "RUS": [
+        2,
+        "Energy and security partnerships"
+      ],
+      "ITA": [
+        2,
+        "Migration ties and trade"
+      ]
+    },
+    "east_asia": {
+      "CHN": [
+        5,
+        "Regional economic and historical influence"
+      ],
+      "USA": [
+        5,
+        "Pacific security partnership"
+      ],
+      "RUS": [
+        3,
+        "Regional security ties"
+      ],
+      "GBR": [
+        2,
+        "Trade and naval ties"
+      ]
+    }
+  },
+  "factions": {
+    "MOZ": {
+      "democratic": "Coastal Citizens' Assembly",
+      "revolutionary": "Highlands Liberation Front",
+      "imperialist": "Zambezi Restoration Council",
+      "nationalist": "Central Homeland Front",
+      "extractive": "Beira Freeport Authority",
+      "technocratic": "Beira Freeport Authority",
+      "neutral": "Provincial Reconciliation Council"
+    },
+    "GNB": {
+      "democratic": "Bissau Civic Assembly",
+      "revolutionary": "Cashew Workers' Front",
+      "imperialist": "Atlantic Restoration Front",
+      "nationalist": "National Officers' Council",
+      "extractive": "River Trade Directorate",
+      "technocratic": "River Trade Directorate",
+      "neutral": "Bijagós Island Confederation"
+    }
+  }
+}

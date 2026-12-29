@@ -1,0 +1,202 @@
+{
+  "collapse": {
+    "kind": "conflict",
+    "title": "The government of {country} collapses",
+    "text": "{cause}\n\nMinistries in {country} have stopped answering one another. {factions} each claim the right to speak for the nation. {support}"
+  },
+  "crisis": {
+    "kind": "conflict",
+    "title": "War breaks out in {country}",
+    "text": "{cause}\n\nThe struggle has divided {country} between {factions}. {support}"
+  },
+  "annexation": {
+    "kind": "peace",
+    "title": "{backer} takes control of {country}",
+    "text": "After {duration}, {faction} entered the capital with decisive support from {backer}. Before the last barricades were cleared, the victors signed the territory over to their patron. Officials sent by {backer} now administer {country}, and its flag has been lowered from government buildings."
+  },
+  "puppet": {
+    "kind": "peace",
+    "title": "{country} becomes a protectorate",
+    "text": "After {duration}, {faction} reunified {country} under the protection of {backer}. The new government keeps its own ministries and border guards, but its defense and foreign policy are now written in close consultation with {backer}. Independence celebrations lasted a single evening."
+  },
+  "elections": {
+    "kind": "peace",
+    "title": "{country} prepares to vote",
+    "text": "After {duration}, {faction} secured a ceasefire with the help of {backer}. Instead of installing a permanent administration, {backer} agreed to fund local elections. Former enemies have registered as political parties, and the first ballots will decide who governs the reunified country."
+  },
+  "revolution": {
+    "kind": "peace",
+    "title": "Revolution spreads to {country}",
+    "text": "After {duration}, {faction} won in {country}, carried forward by volunteers and supplies from {backer}. The victors have adopted the political program of {backer} and formed councils across the country. Their first declaration promises to carry the same movement to neighboring lands."
+  },
+  "concessions": {
+    "kind": "peace",
+    "title": "The victors divide the contracts",
+    "text": "After {duration}, {faction} took power in {country}. Its patron, {backer}, received long leases on ports, mines and customs offices in return for its support. The new rulers govern from the capital, while much of the country's wealth now travels abroad under signed contracts."
+  },
+  "protectorate": {
+    "kind": "peace",
+    "title": "{backer} secures a loyal {country}",
+    "text": "After {duration}, {faction} restored order in {country} with backing from {backer}. The two governments signed a defense compact that gives {backer} military access and a decisive voice in foreign affairs. The people can keep their local institutions as long as they respect the compact."
+  },
+  "neutral": {
+    "kind": "peace",
+    "title": "{country} chooses armed neutrality",
+    "text": "After {duration}, {faction} ended the war in {country} with support from {backer}. Both governments agreed that no foreign army would remain. The reunified country has joined its patron in a league of states that intend to keep out of the struggle between the larger blocs."
+  },
+  "local": {
+    "kind": "peace",
+    "title": "{country} reunifies on its own terms",
+    "text": "After {duration}, {faction} reunified {country} without owing its victory to a foreign patron. The new government has thanked those who sent food and medicine, and has told every outside power that the country's next constitution will be written at home."
+  },
+  "compromise": {
+    "kind": "peace",
+    "title": "Peace talks end the war in {country}",
+    "text": "Exhausted by the fighting, the factions of {country} accepted mediation. A transitional council will govern until a new settlement is approved. {faction}, the strongest surviving movement, holds the chair."
+  },
+  "follow_annexation": {
+    "kind": "followup",
+    "title": "Resistance in occupied {country}",
+    "text": "Six months under the administration of {backer} have restored the railways of {country}, but the restored stations now fly a foreign flag. Teachers, former soldiers and market traders have begun organizing petitions and strikes. {backer} must decide whether to tighten its hold or grant a measure of self-rule."
+  },
+  "follow_puppet": {
+    "kind": "followup",
+    "title": "The price of protection",
+    "text": "The government of {country} has discovered how narrow its independence is. When {backer} asked for another military base, even loyal ministers demanded to know what their country receives in return. Crowds outside the parliament are calling for the protection treaty to be renegotiated."
+  },
+  "follow_elections": {
+    "kind": "followup",
+    "title": "The first election in {country}",
+    "text": "The polling stations of {country} opened at dawn. Voters who spent the war on opposite sides waited in the same lines. The new parliament includes critics of {backer} as well as its friends, and {backer} must now show whether it will accept an independent result."
+  },
+  "follow_revolution": {
+    "kind": "followup",
+    "title": "How far should the revolution go?",
+    "text": "The revolutionary councils of {country} have redistributed offices and opened new public assemblies. Younger activists, encouraged by {backer}, want to support uprisings across the border. Farmers and shopkeepers ask for a year of peace first."
+  },
+  "follow_concessions": {
+    "kind": "followup",
+    "title": "Workers close the concession ports",
+    "text": "Dockworkers in {country} have stopped loading ships belonging to companies from {backer}. They want a share of the revenues promised when the war ended. The government must choose between honoring the foreign contracts and answering its own workers."
+  },
+  "follow_protectorate": {
+    "kind": "followup",
+    "title": "A test of the defense compact",
+    "text": "A dispute over border patrols has tested the compact between {country} and {backer}. The local government wants command of its own security forces. Its patron fears that loosening control would invite rival powers back into the region."
+  },
+  "follow_neutral": {
+    "kind": "followup",
+    "title": "Neutrality under pressure",
+    "text": "Envoys from several blocs have arrived in {country}, each offering trade in exchange for closer ties. The government remembers the war that ended six months ago and is divided over whether continued neutrality will protect it."
+  },
+  "follow_local": {
+    "kind": "followup",
+    "title": "A constitution written at home",
+    "text": "Delegates from every province of {country} have gathered to draft a constitution. With no foreign patron dictating terms, the hardest arguments are now among the victors themselves."
+  },
+  "domestic_democratic": {
+    "kind": "domestic",
+    "title": "A difficult vote at home",
+    "text": "The government of {country} has promised that the country will remain faithful to its program of {ideology}. Tonight, however, its own legislators are divided over an emergency bill. Outside parliament, citizens have lit windows across the capital to show which side they support.\n\nYour advisers say the vote will reveal whether this government leads by persuasion or by pressure."
+  },
+  "domestic_imperialist": {
+    "kind": "domestic",
+    "title": "Maps on the council table",
+    "text": "In the council chamber of {country}, generals have unrolled maps of ports and trade routes beyond the country's borders. Supporters of {ideology} argue that the disorder of recent years gives {country} a historic opportunity.\n\nThe finance minister points to the cost. The generals reply that opportunities do not wait for budgets."
+  },
+  "domestic_revolutionary": {
+    "kind": "domestic",
+    "title": "The congress debates its next step",
+    "text": "Delegates from across {country} have filled the hall for a congress on the future of {ideology}. Some want to consolidate the changes already won. Others wave reports from foreign movements and insist that a revolution which stands still will be reversed.\n\nThe chair has suspended the session until you address the delegates."
+  },
+  "domestic_nationalist": {
+    "kind": "domestic",
+    "title": "The borders and the heartland",
+    "text": "A procession through the capital of {country} has renewed demands for stronger national sovereignty. Speakers praise the government's commitment to {ideology}, while merchants warn that closing the country to outsiders is hurting provincial towns.\n\nBy evening, both groups are asking for a decision."
+  },
+  "domestic_extractive": {
+    "kind": "domestic",
+    "title": "Accounts that do not add up",
+    "text": "An internal audit in {country} has exposed payments between public offices and private brokers. Everyone in the governing circle knows someone whose name appears in the report. Newspapers are already calling for the full accounts to be published.\n\nYour closest allies urge discretion before the documents reach the street."
+  },
+  "domestic_technocratic": {
+    "kind": "domestic",
+    "title": "The planners and the public",
+    "text": "A commission in {country} has proposed placing transport, energy and public records under a single national planning system. Its experts promise efficiency. Municipal leaders fear that decisions affecting their towns will be made by people they have never met.\n\nThe commission awaits your approval."
+  },
+  "domestic_neutral": {
+    "kind": "domestic",
+    "title": "Keeping the doors open",
+    "text": "{country} has prospered by staying out of other nations' quarrels. Now both refugees and foreign investors are arriving at its borders, and each asks for a guarantee. The cabinet of {country} must decide how to preserve the country's independence."
+  },
+  "domestic_dependent": {
+    "kind": "domestic",
+    "title": "A letter from {overlord}",
+    "text": "The ambassador of {overlord} has delivered new instructions for the government of {country}. The letter is polite, detailed and plainly written on the assumption that it will be obeyed. Ministers are split between those who value the security of the arrangement and those who want their country to act independently."
+  },
+  "domestic_war": {
+    "kind": "domestic",
+    "title": "A nation divided against itself",
+    "text": "The war inside {country} has reached the capital's outer districts. Civil servants arrive at work unsure which authority will sign their orders. Families are leaving along the few roads still open.\n\nYour remaining officials can either rally behind the strongest friendly movement or spend their remaining authority protecting civilians and opening channels for talks."
+  },
+  "cross_opposed": {
+    "kind": "cross",
+    "title": "{other} challenges the course of {country}",
+    "text": "{otherNote}\n\nAn envoy from {other} has arrived with a public proposal: {country} should reconsider its commitment to {ideology} and adopt policies closer to {otherIdeology}. The envoy made the same statement to reporters before entering your office.\n\nYour supporters expect an answer, and the newspapers of both countries are already taking sides."
+  },
+  "cross_aligned": {
+    "kind": "cross",
+    "title": "An offer from {other}",
+    "text": "{otherNote}\n\nSeeing a kindred movement in {country}, the government of {other} proposes a closer partnership. Its representatives offer joint diplomatic missions and support abroad. In exchange, they expect {country} to stand beside {other} when the next crisis divides the world."
+  },
+  "cross_refugees": {
+    "kind": "cross",
+    "title": "Arrivals from {other}",
+    "text": "The war in {other} has sent thousands of people across borders and onto crowded ships. A first group of delegates has reached {country}, representing supporters of {otherFaction}. They ask for recognition, medicine and a place from which to speak to the world.\n\nAccepting them would bring {country} closer to that movement. Offering only humanitarian shelter would keep your government out of the struggle."
+  },
+  "cross_victory": {
+    "kind": "cross",
+    "title": "What {other} means for {country}",
+    "text": "{otherNote}\n\nThe settlement in {other} has changed the balance of power. Diplomats now expect every government to show where it stands, and {country}, committed to {ideology}, is no exception."
+  },
+  "foreign_change": {
+    "kind": "news",
+    "title": "{country} takes a new course",
+    "text": "{country} has moved from {from} to {ideology}. {leader} now leads a government whose foreign partners and rivals are reconsidering their position. {reaction}"
+  },
+  "bloc_formed": {
+    "kind": "news",
+    "title": "{bloc} takes shape",
+    "text": "{members} have come together in {bloc}. {reason} {leader} will lead the alliance."
+  },
+  "bloc_join": {
+    "kind": "news",
+    "title": "{country} joins {bloc}",
+    "text": "{country} has joined {bloc}. {reason}"
+  },
+  "bloc_leave": {
+    "kind": "news",
+    "title": "{country} leaves {bloc}",
+    "text": "{country} has left {bloc}. {reason}"
+  },
+  "escalation": {
+    "kind": "news",
+    "title": "The world hardens into camps",
+    "text": "Years of civil wars and foreign intervention have brought world tension to a dangerous level. Governments that once negotiated case by case now consult their blocs first. Border crossings are watched, and neutral ports are being pressed to choose sides."
+  },
+  "gathering": {
+    "kind": "news",
+    "title": "The great blocs prepare for a reckoning",
+    "text": "The leading blocs have begun recalling their diplomats. The remaining local wars are being hurried toward settlement, because the powers that sustained them want their strength at home. A confrontation between the largest rival alliances now appears close."
+  },
+  "final_start": {
+    "kind": "final",
+    "title": "The final contest begins",
+    "text": "{blocA} and {blocB} have entered a direct struggle for the future of the world. Their leaders describe it as a contest between incompatible ways of life. Smaller members fear that whatever settlement follows will be decided by the two leading powers.\n\nThe struggle will last at most one year."
+  },
+  "final_end": {
+    "kind": "final",
+    "title": "{winner} prevails in the final contest",
+    "text": "After {duration}, {winner} prevailed over {loser}. {result}\n\nThe age of escalating wars that began in 2025 has given way to a new international order. Its durability will depend on whether the victors remember why so many countries went to war."
+  }
+}

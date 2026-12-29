@@ -1,4 +1,5 @@
 import type { TickUnit } from "../schema/types";
+import type { VisualNovelState } from "./visualNovelTypes";
 
 export type ChronicleKind =
   | "focus"
@@ -173,6 +174,8 @@ export interface WorldState {
   storyChoices?: StoryChoices;
   /** Absent in classic games and saves created before story wars. */
   storyWars?: StoryWars;
+  /** Backed conflicts and continuing narrative. Absent in older saves. */
+  visualNovel?: VisualNovelState;
   chronicle: ChronicleEntry[];
   pending: PendingChoice[];
   firedGlobalEvents: string[];
